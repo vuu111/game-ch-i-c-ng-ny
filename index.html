@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bóng Tối Vĩnh Hằng - Co-op Kinh Dị Online</title>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #040407; color: #f1f5f9;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden; touch-action: none;
+    }
+
+    #lobby {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, #1d0914 0%, #040407 75%);
+      padding: 16px; overflow-y: auto;
+    }
+    .card {
+      width: 100%; max-width: 440px;
+      background: rgba(15, 15, 23, 0.94);
+      border: 1px solid rgba(225, 29, 72, 0.4);
+      border-radius: 16px; padding: 24px;
+      box-shadow: 0 0 45px rgba(225, 29, 72, 0.22);
+      text-align: center;
+    }
+    .title {
+      font-size: 26px; font-weight: 800; letter-spacing: 1px;
+      color: #fb7185; text-shadow: 0 0 16px rgba(225, 29, 72, 0.65);
+      margin: 0 0 6px;
+    }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.45; }
+    .input-group { margin-bottom: 12px; text-align: left; }
+    .input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      background: #0f172a; border: 1px solid #334155; color: #fff;
+      font-size: 15px; outline: none; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #fb7185; }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    button {
+      cursor: pointer; border: none; border-radius: 8px;
+      font-weight: 600; font-size: 14px; padding: 11px 14px;
+      transition: transform 0.1s, background 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: #e11d48; color: #fff; flex: 1; }
+    .btn-primary:hover { background: #be123c; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; flex: 1; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-copy { background: #db2777; color: #fff; width: 100%; margin-top: 8px; font-size: 13px; }
+    .btn-solo { background: transparent; color: #94a3b8; border: 1px dashed #475569; width: 100%; margin-top: 10px; font-size: 13px; }
+    .btn-solo:hover { color: #fff; border-color: #94a3b8; }
+
+    .room-box {
+      margin-top: 14px; padding: 12px; border-radius: 10px;
+      background: rgba(225, 29, 72, 0.1); border: 1px dashed #fb7185;
+      display: none;
+    }
+    .room-code { font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #fda4af; margin: 4px 0; }
+    .status-text { font-size: 12px; color: #cbd5e1; margin-top: 8px; min-height: 18px; }
+    .guide {
+      margin-top: 14px; text-align: left; font-size: 12px; color: #94a3b8;
+      background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 8px; line-height: 1.5;
+    }
+
+    #gameCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 16px; gap: 10px; }
+    .panel {
+      background: rgba(10, 10, 16, 0.8); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px;
+    }
+    .bar-wrap { width: 130px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.15s; }
+    #hpBar { background: linear-gradient(90deg, #e11d48, #fb7185); width: 100%; }
+    #stamBar { background: linear-gradient(90deg, #0ea5e9, #38bdf8); width: 100%; }
+    .keys-badge { font-size: 16px; font-weight: 700; color: #fbbf24; }
+    .tether-badge { font-size: 11px; color: #f472b6; margin-top: 3px; display: none; }
+
+    .chat-area {
+      position: fixed; left: 14px; bottom: 14px; width: 260px;
+      pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+    }
+    .chat-log {
+      max-height: 105px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      font-size: 12px; text-shadow: 1px 1px 2px #000; pointer-events: none;
+    }
+    .chat-msg { background: rgba(0,0,0,0.58); padding: 4px 8px; border-radius: 6px; width: fit-content; max-width: 100%; word-break: break-word; }
+    .emotes { display: flex; gap: 4px; flex-wrap: wrap; }
+    .emote-btn {
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(255,255,255,0.16);
+      font-size: 11px; padding: 4px 7px; border-radius: 6px;
+    }
+    .chat-input-row { display: flex; gap: 4px; }
+    #chatInput { padding: 6px 8px; font-size: 12px; background: rgba(15,23,42,0.88); }
+
+    #banner {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: rgba(225, 29, 72, 0.9); color: #fff; padding: 8px 18px;
+      border-radius: 99px; font-weight: 700; font-size: 14px;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 20;
+      text-align: center; box-shadow: 0 0 20px rgba(225,29,72,0.55); white-space: nowrap;
+    }
+
+    #endScreen {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); padding: 16px;
+    }
+
+    #mobileControls { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 15; }
+    .joy-base {
+      position: fixed; left: 22px; bottom: 135px; width: 106px; height: 106px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.22); pointer-events: auto;
+    }
+    .joy-stick {
+      position: absolute; left: 33px; top: 33px; width: 40px; height: 40px;
+      border-radius: 50%; background: rgba(251, 113, 133, 0.78);
+    }
+    .aim-pad {
+      position: fixed; right: 0; top: 70px; bottom: 160px; width: 48%;
+      pointer-events: auto;
+    }
+    .mob-actions {
+      position: fixed; right: 16px; bottom: 24px;
+      display: flex; gap: 10px; pointer-events: auto;
+    }
+    .mob-btn {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(255,255,255,0.28);
+      color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .mob-btn.active { background: rgba(225, 29, 72, 0.9); border-color: #fda4af; }
+
+    @media (max-width: 768px) {
+      .chat-area { width: 185px; bottom: 10px; left: 10px; }
+      .bar-wrap { width: 95px; }
+      #banner { font-size: 12px; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOBBY -->
+  <div id="lobby">
+    <div class="card">
+      <h1 class="title">BÓNG TỐI VĨNH HẰNG</h1>
+      <p class="subtitle">Game kinh dị Co-op 2 người • Tìm 5 Chìa Khóa Cổ &amp; Thoát Khỏi Dinh Thự Ma cùng người yêu</p>
+
+      <div class="input-group">
+        <label>Tên của bạn:</label>
+        <input type="text" id="playerName" value="Anh" maxlength="14" placeholder="VD: Anh / Em / Tên..." />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btnCreate">Tạo Phòng (Host)</button>
+        <button class="btn-secondary" id="btnShowJoin">Vào Phòng</button>
+      </div>
+
+      <div id="joinSection" style="display:none; margin-top:12px;">
+        <div class="input-group">
+          <label>Mã phòng 4 số:</label>
+          <input type="text" id="joinCodeInput" maxlength="6" placeholder="VD: 4829" style="text-transform:uppercase; text-align:center; letter-spacing:4px; font-weight:bold;" />
+        </div>
+        <button class="btn-primary" id="btnJoinConfirm" style="width:100%;">Kết Nối Vào Phòng</button>
+      </div>
+
+      <div class="room-box" id="roomBox">
+        <div style="font-size:12px; color:#fda4af;">Mã phòng của hai bạn:</div>
+        <div class="room-code" id="displayCode">----</div>
+        <button class="btn-copy" id="btnCopyLink">📋 Copy Link Mời Người Yêu</button>
+        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">Đang đợi người yêu vào link hoặc nhập mã...</div>
+      </div>
+
+      <button class="btn-solo" id="btnSolo">Chơi Thử 1 Mình (Tập trước)</button>
+      <div class="status-text" id="lobbyStatus"></div>
+
+      <div class="guide">
+        <b>Cách chơi:</b><br>
+        • <b>PC:</b> WASD di chuyển • Shift chạy • Chuột soi đèn • Space gọi ny • Giữ E cứu ny<br>
+        • <b>Điện thoại:</b> Joystick trái di chuyển • Vuốt màn hình phải xoay đèn • Bấm nút để Chạy/Gọi/Cứu<br>
+        • 💡 <i>Đứng gần nhau để hồi máu. Cả 2 cùng soi đèn vào Ma để làm nó choáng!</i>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; gap:10px;">
+          <b id="hudMyName">Bạn</b>
+          <span id="hudHpText">100%</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="hpBar"></div></div>
+        <div class="bar-wrap" style="height:5px; margin-top:4px;"><div class="bar-fill" id="stamBar"></div></div>
+        <div class="tether-badge" id="tetherBadge">❤️ Đang liên kết hồi máu</div>
+      </div>
+
+      <div class="panel" style="text-align:center;">
+        <div class="keys-badge" id="hudKeys">🔑 0 / 5</div>
+        <div style="font-size:11px; color:#cbd5e1;" id="hudGoal">Tìm 5 chìa khóa</div>
+      </div>
+
+      <div class="panel" id="partnerPanel">
+        <div style="font-size:12px; color:#f472b6; font-weight:700;" id="hudPartnerName">Người yêu</div>
+        <div style="font-size:12px; margin-top:2px;" id="hudPartnerStatus">❤️ 100%</div>
+      </div>
+    </div>
+
+    <div class="chat-area">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="emotes">
+        <button class="emote-btn" data-msg="❤️ Ở đây nè!">❤️</button>
+        <button class="emote-btn" data-msg="👻 Có ma!">👻 Ma!</button>
+        <button class="emote-btn" data-msg="🔑 Có chìa!">🔑 Chìa!</button>
+        <button class="emote-btn" data-msg="🏃 Chạy mau!">🏃 Chạy!</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Nhắn nhanh (Enter)..." maxlength="50" />
+      </div>
+    </div>
+  </div>
+
+  <div id="banner">Thông báo</div>
+
+  <!-- MOBILE CONTROLS -->
+  <div id="mobileControls">
+    <div class="joy-base" id="joyBase"><div class="joy-stick" id="joyStick"></div></div>
+    <div class="aim-pad" id="aimPad"></div>
+    <div class="mob-actions">
+      <button class="mob-btn" id="mobSprint">Chạy</button>
+      <button class="mob-btn" id="mobCall">Gọi Ny</button>
+      <button class="mob-btn" id="mobRevive">Cứu (E)</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endScreen">
+    <div class="card">
+      <h2 class="title" id="endTitle">KẾT THÚC</h2>
+      <p class="subtitle" id="endDesc"></p>
+      <button class="btn-primary" id="btnRestart" style="width:100%;">Chơi Lại</button>
+      <button class="btn-secondary" onclick="location.href=location.pathname" style="width:100%; margin-top:8px;">Về Màn Hình Chính</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ==========================================
+  // 1. BẢN ĐỒ DINH THỰ (30x22)
+  // ==========================================
+  const TILE = 48;
+  const MAP_STR = [
+    "##############################",
+    "#............#EE#............#",
+    "#.K..##..##..#..#..##..##..K.#",
+    "#....##..##........##..##....#",
+    "####....#####....#####....####",
+    "#..#....#............#....#..#",
+    "#.K......K..........K......K.#",
+    "#..#....#....####....#....#..#",
+    "#..######....#..#....######..#",
+    "#............#..#............#",
+    "####..####..........####..####",
+    "#........#..........#........#",
+    "#.K..##..#...####...#..##..K.#",
+    "#....##......#..#......##....#",
+    "#........#..........#........#",
+    "####..####...####...####..####",
+    "#............#..#............#",
+    "#.K..##..##........##..##..K.#",
+    "#....##..##........##..##....#",
+    "#............PPPP............#",
+    "#..K......................K..#",
+    "##############################"
+  ];
+  const ROWS = MAP_STR.length;
+  const COLS = MAP_STR[0].length;
+
+  function isWall(c, r) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+    return MAP_STR[r][c] === '#';
+  }
+
+  const keySpots = [], spawnSpots = [], exitSpots = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = MAP_STR[r][c];
+      if (ch === 'K') keySpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+      if (ch === 'P') spawnSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+      if (ch === 'E') exitSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+    }
+  }
+
+  // ==========================================
+  // 2. ÂM THANH WEB AUDIO API
+  // ==========================================
+  class SoundFX {
+    constructor() { this.ctx = null; this.lastBeat = 0; }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    tone(freq, dur, type = 'sine', vol = 0.15, slideTo = null) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+    heartbeat(dist) {
+      if (!this.ctx || dist > 400) return;
+      const intensity = Math.max(0.06, 1 - dist / 400);
+      const interval = 920 - intensity * 600;
+      const now = performance.now();
+      if (now - this.lastBeat > interval) {
+        this.lastBeat = now;
+        this.tone(58, 0.14, 'sine', 0.25 * intensity, 32);
+        setTimeout(() => this.tone(48, 0.12, 'sine', 0.16 * intensity, 28), 140);
+      }
+    }
+    pickup() { this.tone(523, 0.12, 'triangle', 0.18, 784); setTimeout(() => this.tone(784, 0.25, 'triangle', 0.15, 1046), 100); }
+    call() { this.tone(440, 0.24, 'sine', 0.13, 660); }
+    hit() { this.tone(110, 0.35, 'sawtooth', 0.28, 40); this.tone(145, 0.3, 'square', 0.18, 55); }
+    stun() { this.tone(720, 0.32, 'sawtooth', 0.15, 180); }
+    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.4, 'triangle', 0.15), i * 110)); }
+  }
+  const sfx = new SoundFX();
+
+  // ==========================================
+  // 3. MẠNG P2P (PEERJS + MULTI-STUN CHO 4G/WIFI)
+  // ==========================================
+  const APP_PREFIX = "bongoivinhhang-ny-";
+  const PEER_CONFIG = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
+      ]
+    }
+  };
+
+  let peer = null, conn = null, currentRoomCode = '';
+  let isHost = true, isSolo = false, gameRunning = false;
+  let screenShake = 0;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const lightCanvas = document.createElement('canvas');
+  const lctx = lightCanvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    lightCanvas.width = canvas.width;
+    lightCanvas.height = canvas.height;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const state = {
+    phase: 'lobby',
+    keys: [],
+    collected: 0,
+    gateOpen: false,
+    p1: null,
+    p2: null,
+    monster: null,
+    pings: []
+  };
+
+  function createPlayer(id, name, spawnIdx, color) {
+    const sp = spawnSpots[spawnIdx % spawnSpots.length];
+    return {
+      id, name, color,
+      x: sp.x, y: sp.y,
+      angle: -Math.PI / 2,
+      hp: 100, stamina: 100,
+      downed: false, bleedTimer: 22,
+      reviveProgress: 0, invuln: 0,
+      sprinting: false, reviving: false,
+      pingTimer: 0
+    };
+  }
+
+  function initWorld(presetKeys = null) {
+    const chosen = presetKeys || [...keySpots].sort(() => Math.random() - 0.5).slice(0, 5).map((k, idx) => ({ id: idx, x: k.x, y: k.y, taken: false }));
+    state.keys = chosen;
+    state.collected = 0;
+    state.gateOpen = false;
+    state.phase = 'playing';
+    state.pings = [];
+
+    const myName = document.getElementById('playerName').value.trim() || (isHost ? "Anh" : "Em");
+    state.p1 = createPlayer('p1', isHost ? myName : (state.p1?.name || 'Host'), 0, '#60a5fa');
+    state.p2 = !isSolo ? createPlayer('p2', isHost ? (state.p2?.name || 'Người yêu') : myName, 3, '#f472b6') : null;
+
+    state.monster = {
+      x: 14.5 * TILE, y: 3.5 * TILE,
+      state: 'PATROL', stunTimer: 0, lightExposure: 0,
+      targetX: 14.5 * TILE, targetY: 9.5 * TILE,
+      path: [], pathTimer: 0
+    };
+  }
+
+  // ==========================================
+  // 4. LOBBY & TỰ ĐỘNG ĐỌC LINK MỜI (?room=XXXX)
+  // ==========================================
+  const lobbyEl = document.getElementById('lobby');
+  const hudEl = document.getElementById('hud');
+  const statusEl = document.getElementById('lobbyStatus');
+  const roomBox = document.getElementById('roomBox');
+  const endScreen = document.getElementById('endScreen');
+
+  function setStatus(msg, color = '#cbd5e1') {
+    statusEl.textContent = msg;
+    statusEl.style.color = color;
+  }
+
+  // Kiểm tra nếu mở từ link mời ?room=XXXX
+  const urlRoom = new URLSearchParams(window.location.search).get('room');
+  if (urlRoom) {
+    document.getElementById('playerName').value = 'Em';
+    document.getElementById('joinSection').style.display = 'block';
+    document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
+    document.getElementById('btnJoinConfirm').textContent = `Vào Phòng ${urlRoom.toUpperCase()} Với Người Yêu`;
+    setStatus('Bấm nút đỏ ở trên để kết nối ngay với người yêu!', '#f472b6');
+  }
+
+  document.getElementById('btnCreate').onclick = () => {
+    sfx.init();
+    isHost = true; isSolo = false;
+    currentRoomCode = Math.floor(1000 + Math.random() * 9000).toString();
+    setStatus('Đang tạo phòng...', '#94a3b8');
+    document.getElementById('joinSection').style.display = 'none';
+
+    if (peer) peer.destroy();
+    peer = new Peer(APP_PREFIX + currentRoomCode, PEER_CONFIG);
+
+    peer.on('open', () => {
+      roomBox.style.display = 'block';
+      document.getElementById('displayCode').textContent = currentRoomCode;
+      setStatus('Phòng đã mở! Hãy copy link gửi cho người yêu.', '#4ade80');
+    });
+
+    peer.on('connection', (connection) => {
+      if (conn) { connection.close(); return; }
+      conn = connection;
+      setupConnection();
+    });
+
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') document.getElementById('btnCreate').click();
+      else setStatus('Lỗi mạng: ' + err.type, '#f87171');
+    });
+  };
+
+  document.getElementById('btnCopyLink').onclick = () => {
+    const inviteUrl = `${location.origin}${location.pathname}?room=${currentRoomCode}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteUrl).then(() => {
+        setStatus('Đã copy link mời! Gửi ngay cho người yêu nhé ❤️', '#4ade80');
+      }).catch(() => prompt('Copy link này gửi cho người yêu:', inviteUrl));
+    } else {
+      prompt('Copy link này gửi cho người yêu:', inviteUrl);
+    }
+  };
+
+  document.getElementById('btnShowJoin').onclick = () => {
+    sfx.init();
+    roomBox.style.display = 'none';
+    document.getElementById('joinSection').style.display = 'block';
+  };
+
+  document.getElementById('btnJoinConfirm').onclick = () => {
+    sfx.init();
+    const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+    if (code.length < 4) { setStatus('Vui lòng nhập đủ mã phòng 4 ký tự!', '#f87171'); return; }
+
+    isHost = false; isSolo = false;
+    setStatus('Đang tìm phòng ' + code + '...', '#94a3b8');
+    if (peer) peer.destroy();
+    peer = new Peer(undefined, PEER_CONFIG);
+
+    peer.on('open', () => {
+      conn = peer.connect(APP_PREFIX + code, { reliable: true });
+      setupConnection();
+    });
+    peer.on('error', () => {
+      setStatus('Không tìm thấy phòng! Hãy chắc chắn người yêu đang mở phòng.', '#f87171');
+    });
+  };
+
+  document.getElementById('btnSolo').onclick = () => {
+    sfx.init();
+    isHost = true; isSolo = true;
+    initWorld();
+    startGame();
+  };
+
+  function setupConnection() {
+    conn.on('open', () => {
+      const myName = document.getElementById('playerName').value.trim() || (isHost ? 'Anh' : 'Em');
+      if (isHost) {
+        initWorld();
+        state.p1.name = myName;
+        conn.send({ type: 'start', hostName: myName, keys: state.keys });
+        startGame();
+      } else {
+        conn.send({ type: 'hello', name: myName });
+      }
+    });
+
+    conn.on('data', (data) => {
+      if (data.type === 'start' && !isHost) {
+        initWorld(data.keys);
+        state.p1.name = data.hostName;
+        state.p2.name = document.getElementById('playerName').value.trim() || 'Em';
+        startGame();
+      } else if (data.type === 'hello' && isHost) {
+        if (state.p2) state.p2.name = data.name;
+        addChat('Hệ thống', `${data.name} đã bước vào dinh thự!`, '#4ade80');
+      } else if (data.type === 'clientUpdate' && isHost && state.p2) {
+        state.p2.x = data.x; state.p2.y = data.y; state.p2.angle = data.angle;
+        state.p2.sprinting = data.sprinting; state.p2.reviving = data.reviving;
+        if (data.ping) triggerPing(state.p2);
+      } else if (data.type === 'state' && !isHost) {
+        applyHostState(data.payload);
+      } else if (data.type === 'chat') {
+        addChat(data.sender, data.msg, '#f472b6');
+        sfx.call();
+      } else if (data.type === 'sfx' && !isHost) {
+        if (sfx[data.name]) sfx[data.name]();
+        if (data.name === 'hit') screenShake = 0.35;
+        if (data.banner) showBanner(data.banner);
+      } else if (data.type === 'restart' && !isHost) {
+        endScreen.style.display = 'none';
+        initWorld(data.keys);
+        state.p1.name = data.hostName;
+      }
+    });
+
+    conn.on('close', () => {
+      showBanner('Người yêu đã thoát hoặc mất kết nối!');
+      addChat('Hệ thống', 'Mất kết nối với người yêu.', '#f87171');
+    });
+  }
+
+  function startGame() {
+    lobbyEl.style.display = 'none';
+    hudEl.style.display = 'block';
+    endScreen.style.display = 'none';
+    if (isSolo) document.getElementById('partnerPanel').style.display = 'none';
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      document.getElementById('mobileControls').style.display = 'block';
+    }
+    if (!gameRunning) {
+      gameRunning = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+  }
+
+  document.getElementById('btnRestart').onclick = () => {
+    if (isHost) {
+      endScreen.style.display = 'none';
+      const p1Name = state.p1.name, p2Name = state.p2?.name;
+      initWorld();
+      state.p1.name = p1Name;
+      if (state.p2 && p2Name) state.p2.name = p2Name;
+      if (conn && conn.open) conn.send({ type: 'restart', keys: state.keys, hostName: p1Name });
+    } else {
+      showBanner('Đợi chủ phòng bấm Chơi Lại nhé!');
+    }
+  };
+
+  // ==========================================
+  // 5. CHAT & BANNER
+  // ==========================================
+  const chatInput = document.getElementById('chatInput');
+  function sendChat(msg) {
+    if (!msg.trim()) return;
+    const me = isHost ? state.p1 : state.p2;
+    const sender = me ? me.name : 'Bạn';
+    addChat(sender, msg, '#60a5fa');
+    if (conn && conn.open) conn.send({ type: 'chat', sender, msg });
+  }
+  function addChat(sender, msg, color) {
+    const log = document.getElementById('chatLog');
+    const div = document.createElement('div');
+    div.className = 'chat-msg';
+    div.innerHTML = `<b style="color:${color}">${escapeHtml(sender)}:</b> ${escapeHtml(msg)}`;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    while (log.children.length > 20) log.removeChild(log.firstChild);
+  }
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  chatInput.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { sendChat(chatInput.value); chatInput.value = ''; chatInput.blur(); }
+  });
+  document.querySelectorAll('.emote-btn').forEach(btn => {
+    btn.onclick = () => sendChat(btn.dataset.msg);
+  });
+
+  let bannerTimer = null;
+  function showBanner(text) {
+    const b = document.getElementById('banner');
+    b.textContent = text;
+    b.style.opacity = '1';
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => b.style.opacity = '0', 2600);
+  }
+
+  // ==========================================
+  // 6. ĐIỀU KHIỂN PC & MOBILE
+  // ==========================================
+  const input = { up: false, down: false, left: false, right: false, shift: false, revive: false, mouseX: 0, mouseY: 0, joyX: 0, joyY: 0 };
+  let pendingPing = false, isTouchAiming = false;
+
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === chatInput) return;
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') input.up = true;
+    if (k === 's' || e.key === 'ArrowDown') input.down = true;
+    if (k === 'a' || e.key === 'ArrowLeft') input.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') input.right = true;
+    if (e.key === 'Shift') input.shift = true;
+    if (k === 'e') input.revive = true;
+    if (e.code === 'Space' && !e.repeat && state.phase === 'playing') { e.preventDefault(); pendingPing = true; }
+    if (e.key === 'Enter' && state.phase === 'playing') chatInput.focus();
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') input.up = false;
+    if (k === 's' || e.key === 'ArrowDown') input.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft') input.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') input.right = false;
+    if (e.key === 'Shift') input.shift = false;
+    if (k === 'e') input.revive = false;
+  });
+
+  window.addEventListener('mousemove', (e) => { input.mouseX = e.clientX; input.mouseY = e.clientY; });
+
+  // Mobile Joystick
+  const joyBase = document.getElementById('joyBase');
+  const joyStick = document.getElementById('joyStick');
+  let joyTouchId = null, aimTouchId = null;
+
+  joyBase.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    joyTouchId = e.changedTouches[0].identifier;
+    updateJoy(e.changedTouches[0]);
+  });
+
+  // Vùng vuốt xoay đèn bên phải màn hình
+  const aimPad = document.getElementById('aimPad');
+  aimPad.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    aimTouchId = e.changedTouches[0].identifier;
+    isTouchAiming = true;
+    updateTouchAim(e.changedTouches[0]);
+  });
+
+  window.addEventListener('touchmove', (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) updateJoy(t);
+      if (t.identifier === aimTouchId) updateTouchAim(t);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) {
+        joyTouchId = null; input.joyX = 0; input.joyY = 0;
+        joyStick.style.left = '33px'; joyStick.style.top = '33px';
+      }
+      if (t.identifier === aimTouchId) {
+        aimTouchId = null; isTouchAiming = false;
+      }
+    }
+  });
+
+  function updateJoy(touch) {
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    let dx = touch.clientX - cx, dy = touch.clientY - cy;
+    const dist = Math.hypot(dx, dy), maxR = 38;
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyStick.style.left = (33 + dx) + 'px';
+    joyStick.style.top = (33 + dy) + 'px';
+    input.joyX = dx / maxR; input.joyY = dy / maxR;
+  }
+
+  function updateTouchAim(touch) {
+    const me = isHost ? state.p1 : state.p2;
+    if (!me) return;
+    me.angle = Math.atan2(touch.clientY - canvas.height / 2, touch.clientX - canvas.width / 2);
+  }
+
+  const bindMobBtn = (id, onDown, onUp) => {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); el.classList.add('active'); onDown(); });
+    el.addEventListener('touchend', (e) => { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); });
+  };
+  bindMobBtn('mobSprint', () => input.shift = true, () => input.shift = false);
+  bindMobBtn('mobRevive', () => input.revive = true, () => input.revive = false);
+  bindMobBtn('mobCall', () => { pendingPing = true; });
+
+  // ==========================================
+  // 7. VẬT LÝ & AI CON MA
+  // ==========================================
+  function collidesWall(x, y, r) {
+    const minC = Math.floor((x - r) / TILE), maxC = Math.floor((x + r) / TILE);
+    const minR = Math.floor((y - r) / TILE), maxR = Math.floor((y + r) / TILE);
+    for (let row = minR; row <= maxR; row++) {
+      for (let col = minC; col <= maxC; col++) {
+        if (isWall(col, row)) return true;
+      }
+    }
+    return false;
+  }
+
+  function moveWithCollision(ent, dx, dy, radius = 13) {
+    if (!collidesWall(ent.x + dx, ent.y, radius)) ent.x += dx;
+    if (!collidesWall(ent.x, ent.y + dy, radius)) ent.y += dy;
+  }
+
+  function findPathBFS(sx, sy, tx, ty) {
+    const sc = Math.max(0, Math.min(COLS - 1, Math.floor(sx / TILE)));
+    const sr = Math.max(0, Math.min(ROWS - 1, Math.floor(sy / TILE)));
+    const tc = Math.max(0, Math.min(COLS - 1, Math.floor(tx / TILE)));
+    const tr = Math.max(0, Math.min(ROWS - 1, Math.floor(ty / TILE)));
+    if (sc === tc && sr === tr) return [];
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const parent = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    const q = [[sc, sr]];
+    visited[sr][sc] = true;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let found = false;
+
+    while (q.length > 0) {
+      const [c, r] = q.shift();
+      if (c === tc && r === tr) { found = true; break; }
+      for (const [dc, dr] of dirs) {
+        const nc = c + dc, nr = r + dr;
+        if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !visited[nr][nc] && !isWall(nc, nr)) {
+          visited[nr][nc] = true;
+          parent[nr][nc] = [c, r];
+          q.push([nc, nr]);
+        }
+      }
+    }
+    if (!found) return [];
+    const path = [];
+    let cur = [tc, tr];
+    while (cur && !(cur[0] === sc && cur[1] === sr)) {
+      path.push({ x: (cur[0] + 0.5) * TILE, y: (cur[1] + 0.5) * TILE });
+      cur = parent[cur[1]][cur[0]];
+    }
+    return path.reverse();
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.ceil(dist / 14);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (isWall(Math.floor((x1 + (x2 - x1) * t) / TILE), Math.floor((y1 + (y2 - y1) * t) / TILE))) return false;
+    }
+    return true;
+  }
+
+  function triggerPing(p) {
+    sfx.call();
+    p.pingTimer = 2.6;
+    state.pings.push({ x: p.x, y: p.y, r: 10, alpha: 1 });
+  }
+
+  // ==========================================
+  // 8. LOGIC CẬP NHẬT
+  // ==========================================
+  let lastTime = performance.now(), lastNetSend = 0;
+
+  function updateLocalPlayer(p, dt) {
+    if (!p || state.phase !== 'playing') return;
+    p.reviving = input.revive;
+
+    if (pendingPing) {
+      pendingPing = false;
+      triggerPing(p);
+      p._sendPing = true;
+    }
+    if (p.downed) return;
+
+    let vx = (input.right ? 1 : 0) - (input.left ? 1 : 0) + input.joyX;
+    let vy = (input.down ? 1 : 0) - (input.up ? 1 : 0) + input.joyY;
+    const len = Math.hypot(vx, vy);
+    if (len > 1) { vx /= len; vy /= len; }
+
+    p.sprinting = input.shift && len > 0.1 && p.stamina > 2;
+    if (p.sprinting) p.stamina = Math.max(0, p.stamina - 28 * dt);
+    else p.stamina = Math.min(100, p.stamina + 18 * dt);
+
+    const speed = p.sprinting ? 205 : 138;
+    moveWithCollision(p, vx * speed * dt, vy * speed * dt, 13);
+
+    if (document.getElementById('mobileControls').style.display === 'block') {
+      if (!isTouchAiming && len > 0.18) p.angle = Math.atan2(vy, vx);
+    } else {
+      p.angle = Math.atan2(input.mouseY - canvas.height / 2, input.mouseX - canvas.width / 2);
+    }
+  }
+
+  function updateHostWorld(dt) {
+    const players = [state.p1, state.p2].filter(Boolean);
+    const m = state.monster;
+
+    for (const k of state.keys) {
+      if (k.taken) continue;
+      for (const p of players) {
+        if (!p.downed && Math.hypot(p.x - k.x, p.y - k.y) < 28) {
+          k.taken = true;
+          state.collected++;
+          sfx.pickup();
+          showBanner(`Đã tìm thấy Chìa Khóa (${state.collected}/5)!`);
+          broadcastSfx('pickup', `Đã nhặt Chìa Khóa (${state.collected}/5)!`);
+          if (state.collected >= 5) {
+            state.gateOpen = true;
+            showBanner('ĐÃ ĐỦ 5 CHÌA! CHẠY LÊN CỔNG PHÍA BẮC!');
+            broadcastSfx('win', 'CỔNG THOÁT ĐÃ MỞ! CHẠY LÊN PHÍA BẮC!');
+          }
+          break;
+        }
+      }
+    }
+
+    if (state.p1 && state.p2) {
+      const distP = Math.hypot(state.p1.x - state.p2.x, state.p1.y - state.p2.y);
+      if (!state.p1.downed && !state.p2.downed && distP < 120) {
+        state.p1.hp = Math.min(100, state.p1.hp + 4.5 * dt);
+        state.p2.hp = Math.min(100, state.p2.hp + 4.5 * dt);
+      }
+
+      [[state.p1, state.p2], [state.p2, state.p1]].forEach(([downP, helper]) => {
+        if (downP.downed) {
+          downP.bleedTimer -= dt;
+          if (!helper.downed && helper.reviving && distP < 54) {
+            downP.reviveProgress += dt / 1.8;
+            if (downP.reviveProgress >= 1) {
+              downP.downed = false; downP.hp = 55; downP.bleedTimer = 22; downP.reviveProgress = 0;
+              sfx.pickup();
+              showBanner(`${helper.name} đã cứu ${downP.name}!`);
+              broadcastSfx('pickup', `${helper.name} đã cứu ${downP.name}!`);
+            }
+          } else {
+            downP.reviveProgress = Math.max(0, downP.reviveProgress - dt * 0.5);
+          }
+        }
+      });
+    }
+
+    let lightsOnMonster = 0;
+    for (const p of players) {
+      if (p.downed) continue;
+      const dx = m.x - p.x, dy = m.y - p.y, dist = Math.hypot(dx, dy);
+      if (dist < 280 && hasLineOfSight(p.x, p.y, m.x, m.y)) {
+        let diff = Math.atan2(dy, dx) - p.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) < 0.42) lightsOnMonster++;
+      }
+    }
+
+    if (m.state !== 'STUNNED') {
+      if ((lightsOnMonster >= 2) || (isSolo && lightsOnMonster >= 1)) {
+        m.lightExposure += dt * (lightsOnMonster >= 2 ? 1.15 : 0.45);
+        if (m.lightExposure >= 1.1) {
+          m.state = 'STUNNED'; m.stunTimer = 4.0; m.lightExposure = 0;
+          sfx.stun();
+          showBanner('Ánh sáng đèn pin đã làm Ma CHOÁNG 4 giây!');
+          broadcastSfx('stun', 'Ma đã bị làm CHOÁNG! Chạy ngay!');
+        }
+      } else {
+        m.lightExposure = Math.max(0, m.lightExposure - dt * 0.4);
+      }
+    }
+
+    if (m.state === 'STUNNED') {
+      m.stunTimer -= dt;
+      if (m.stunTimer <= 0) m.state = 'PATROL';
+    } else {
+      let target = null, bestDist = Infinity;
+      for (const p of players) {
+        if (p.downed) continue;
+        const d = Math.hypot(p.x - m.x, p.y - m.y);
+        const hearR = p.sprinting ? 300 : (p.pingTimer > 0 ? 440 : 120);
+        if (((d < 270 && hasLineOfSight(m.x, m.y, p.x, p.y)) || d < hearR) && d < bestDist) {
+          bestDist = d; target = p;
+        }
+      }
+      if (target) { m.state = 'CHASE'; m.targetX = target.x; m.targetY = target.y; }
+      else {
+        m.state = 'PATROL';
+        if (Math.hypot(m.x - m.targetX, m.y - m.targetY) < 28 || m.path.length === 0) {
+          const rk = keySpots[Math.floor(Math.random() * keySpots.length)];
+          m.targetX = rk.x; m.targetY = rk.y;
+        }
+      }
+
+      m.pathTimer -= dt;
+      if (m.pathTimer <= 0) {
+        m.pathTimer = m.state === 'CHASE' ? 0.35 : 0.9;
+        m.path = findPathBFS(m.x, m.y, m.targetX, m.targetY);
+      }
+      let moveX = m.targetX, moveY = m.targetY;
+      if (m.path.length > 0) {
+        moveX = m.path[0].x; moveY = m.path[0].y;
+        if (Math.hypot(moveX - m.x, moveY - m.y) < 16) m.path.shift();
+      }
+      const ang = Math.atan2(moveY - m.y, moveX - m.x);
+      let spd = m.state === 'CHASE' ? (state.collected >= 3 ? 142 : 130) : 88;
+      if (lightsOnMonster > 0) spd *= 0.65;
+      m.x += Math.cos(ang) * spd * dt;
+      m.y += Math.sin(ang) * spd * dt;
+
+      for (const p of players) {
+        if (p.invuln > 0) p.invuln -= dt;
+        if (!p.downed && p.invuln <= 0 && Math.hypot(p.x - m.x, p.y - m.y) < 24) {
+          p.hp -= 38; p.invuln = 1.6;
+          if (p === state.p1) screenShake = 0.35;
+          sfx.hit(); broadcastSfx('hit');
+          if (p.hp <= 0) {
+            p.hp = 0; p.downed = true; p.bleedTimer = 22;
+            showBanner(`${p.name} đã bị đánh gục! Mau lại cứu!`);
+            broadcastSfx('hit', `${p.name} đã bị gục! Mau lại cứu!`);
+          }
+        }
+      }
+    }
+
+    if (state.gateOpen) {
+      const alive = players.filter(p => !p.downed);
+      if (alive.length > 0 && alive.every(p => exitSpots.some(e => Math.hypot(p.x - e.x, p.y - e.y) < 48))) {
+        state.phase = 'win'; sfx.win(); showEndScreen(true);
+      }
+    }
+    if (players.every(p => p.downed) || players.some(p => p.bleedTimer <= 0)) {
+      state.phase = 'lose'; showEndScreen(false);
+    }
+    for (const p of players) if (p.pingTimer > 0) p.pingTimer = Math.max(0, p.pingTimer - dt);
+  }
+
+  function broadcastSfx(name, banner = null) {
+    if (conn && conn.open) conn.send({ type: 'sfx', name, banner });
+  }
+
+  function applyHostState(pay) {
+    const prev = state.phase;
+    state.phase = pay.phase; state.collected = pay.collected; state.gateOpen = pay.gateOpen;
+    state.keys.forEach((k, i) => { if (pay.keys[i] !== undefined) k.taken = pay.keys[i]; });
+    if (state.p1 && pay.p1) {
+      state.p1.name = pay.p1.name;
+      state.p1.x += (pay.p1.x - state.p1.x) * 0.45;
+      state.p1.y += (pay.p1.y - state.p1.y) * 0.45;
+      state.p1.angle = pay.p1.angle; state.p1.hp = pay.p1.hp;
+      state.p1.downed = pay.p1.downed; state.p1.bleedTimer = pay.p1.bleedTimer;
+      state.p1.reviveProgress = pay.p1.reviveProgress;
+      if (pay.p1.pingTimer > 2.35 && state.p1.pingTimer <= 0) triggerPing(state.p1);
+      state.p1.pingTimer = pay.p1.pingTimer;
+    }
+    if (state.p2 && pay.p2) {
+      state.p2.hp = pay.p2.hp; state.p2.downed = pay.p2.downed;
+      state.p2.bleedTimer = pay.p2.bleedTimer; state.p2.reviveProgress = pay.p2.reviveProgress;
+    }
+    if (state.monster && pay.m) {
+      state.monster.x += (pay.m.x - state.monster.x) * 0.45;
+      state.monster.y += (pay.m.y - state.monster.y) * 0.45;
+      state.monster.state = pay.m.state;
+    }
+    if (prev === 'playing' && state.phase !== 'playing') showEndScreen(state.phase === 'win');
+  }
+
+  function showEndScreen(isWin) {
+    endScreen.style.display = 'flex';
+    const title = document.getElementById('endTitle'), desc = document.getElementById('endDesc');
+    title.textContent = isWin ? 'THOÁT HIỂM THÀNH CÔNG!' : 'BÓNG ĐÊM NUỐT CHỬNG...';
+    title.style.color = isWin ? '#4ade80' : '#e11d48';
+    desc.textContent = isWin
+      ? (isSolo ? 'Bạn đã thoát khỏi dinh thự ma!' : 'Hai bạn đã sát cánh bên nhau vượt qua bóng đêm kinh hoàng!')
+      : 'Thực thể bóng đêm đã bắt được hai bạn. Bấm Chơi Lại để phục thù!';
+  }
+
+  // ==========================================
+  // 9. ĐỒ HỌA & ÁNH SÁNG ĐÈN PIN
+  // ==========================================
+  function castRay(ox, oy, angle, maxDist) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    for (let d = 0; d < maxDist; d += 8) {
+      const x = ox + cos * d, y = oy + sin * d;
+      if (isWall(Math.floor(x / TILE), Math.floor(y / TILE))) return { x, y };
+    }
+    return { x: ox + cos * maxDist, y: oy + sin * maxDist };
+  }
+
+  function drawFlashlightCutout(player, camX, camY, flicker = 1) {
+    const sx = player.x - camX, sy = player.y - camY;
+    const aura = lctx.createRadialGradient(sx, sy, 8, sx, sy, 84);
+    aura.addColorStop(0, `rgba(0,0,0,${0.95 * flicker})`);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    lctx.fillStyle = aura;
+    lctx.beginPath(); lctx.arc(sx, sy, 84, 0, Math.PI * 2); lctx.fill();
+
+    if (player.downed) return;
+    const fov = 0.78, rays = 36, maxDist = 315, pts = [];
+    for (let i = 0; i <= rays; i++) {
+      pts.push(castRay(player.x, player.y, player.angle - fov / 2 + (fov * i) / rays, maxDist));
+    }
+    const grad = lctx.createRadialGradient(sx, sy, 10, sx, sy, maxDist);
+    grad.addColorStop(0, `rgba(0,0,0,${flicker})`);
+    grad.addColorStop(0.65, `rgba(0,0,0,${0.86 * flicker})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    lctx.fillStyle = grad;
+    lctx.beginPath(); lctx.moveTo(sx, sy);
+    for (const pt of pts) lctx.lineTo(pt.x - camX, pt.y - camY);
+    lctx.closePath(); lctx.fill();
+  }
+
+  function render() {
+    const me = isHost ? state.p1 : state.p2;
+    const partner = isHost ? state.p2 : state.p1;
+    if (!me) return;
+
+    const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const camX = me.x - canvas.width / 2 + shakeX;
+    const camY = me.y - canvas.height / 2 + shakeY;
+
+    ctx.fillStyle = '#040407';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const startC = Math.max(0, Math.floor(camX / TILE) - 1);
+    const endC = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / TILE) + 1);
+    const startR = Math.max(0, Math.floor(camY / TILE) - 1);
+    const endR = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
+
+    for (let r = startR; r <= endR; r++) {
+      for (let c = startC; c <= endC; c++) {
+        const x = c * TILE - camX, y = r * TILE - camY;
+        const ch = MAP_STR[r][c];
+        if (ch === '#') {
+          ctx.fillStyle = '#181826'; ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = '#28283e'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+        } else {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#101018' : '#12121c';
+          ctx.fillRect(x, y, TILE, TILE);
+          if (ch === 'E') {
+            ctx.fillStyle = state.gateOpen ? 'rgba(74, 222, 128, 0.38)' : 'rgba(225, 29, 72, 0.25)';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(state.gateOpen ? '🚪' : '🔒', x + TILE / 2, y + TILE / 2 + 7);
+          }
+        }
+      }
+    }
+
+    if (partner && !me.downed && !partner.downed && Math.hypot(me.x - partner.x, me.y - partner.y) < 120) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(244, 114, 182, ${0.42 + Math.sin(performance.now() * 0.008) * 0.25})`;
+      ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(me.x - camX, me.y - camY); ctx.lineTo(partner.x - camX, partner.y - camY); ctx.stroke();
+      ctx.restore();
+    }
+
+    const tNow = performance.now();
+    for (const k of state.keys) {
+      if (k.taken) continue;
+      const kx = k.x - camX, ky = k.y - camY + Math.sin(tNow * 0.005 + k.id) * 3;
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.beginPath(); ctx.arc(kx, ky, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🗝️', kx, ky + 6);
+    }
+
+    const m = state.monster, mx = m.x - camX, my = m.y - camY;
+    ctx.save();
+    ctx.fillStyle = m.state === 'STUNNED' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(225, 29, 72, 0.3)';
+    ctx.beginPath(); ctx.arc(mx, my, 24 + Math.sin(tNow * 0.01) * 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = m.state === 'STUNNED' ? '#7dd3fc' : '#09090b';
+    ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = m.state === 'STUNNED' ? '#fff' : '#ff0033';
+    ctx.beginPath(); ctx.arc(mx - 5, my - 3, 3, 0, Math.PI * 2); ctx.arc(mx + 5, my - 3, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    [state.p1, state.p2].filter(Boolean).forEach(p => {
+      const px = p.x - camX, py = p.y - camY;
+      ctx.save();
+      ctx.fillStyle = p.downed ? '#475569' : p.color;
+      ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(p.downed ? `💀 ${p.name} (${Math.ceil(p.bleedTimer)}s)` : p.name, px, py - 20);
+      if (p.downed && p.reviveProgress > 0) {
+        ctx.fillStyle = '#4ade80'; ctx.fillRect(px - 20, py + 18, 40 * p.reviveProgress, 5);
+      }
+      ctx.restore();
+    });
+
+    const distMonster = Math.hypot(me.x - m.x, me.y - m.y);
+    const flicker = (distMonster < 165 && m.state !== 'STUNNED' && Math.random() < 0.2) ? 0.55 : 1;
+
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.fillStyle = 'rgba(2, 2, 6, 0.965)';
+    lctx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
+
+    lctx.globalCompositeOperation = 'destination-out';
+    drawFlashlightCutout(me, camX, camY, flicker);
+    if (partner && Math.hypot(me.x - partner.x, me.y - partner.y) < 550) {
+      drawFlashlightCutout(partner, camX, camY, 1);
+    }
+    ctx.drawImage(lightCanvas, 0, 0);
+
+    for (let i = state.pings.length - 1; i >= 0; i--) {
+      const pg = state.pings[i];
+      pg.r += 2.6; pg.alpha -= 0.015;
+      if (pg.alpha <= 0) { state.pings.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(244, 114, 182, ${pg.alpha})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pg.x - camX, pg.y - camY, pg.r, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (partner && (partner.pingTimer > 0 || partner.downed)) {
+      const dx = partner.x - me.x, dy = partner.y - me.y;
+      if (Math.hypot(dx, dy) > 135) {
+        const ang = Math.atan2(dy, dx), r = Math.min(canvas.width, canvas.height) * 0.34;
+        ctx.fillStyle = partner.downed ? '#ef4444' : '#f472b6';
+        ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(partner.downed ? '🆘 CỨU NY!' : '❤️ NY ĐÂY!', canvas.width / 2 + Math.cos(ang) * r, canvas.height / 2 + Math.sin(ang) * r);
+      }
+    }
+
+    if (state.gateOpen && exitSpots.length > 0) {
+      const ex = exitSpots[0], dx = ex.x - me.x, dy = ex.y - me.y;
+      if (Math.hypot(dx, dy) > 140) {
+        const ang = Math.atan2(dy, dx), r = Math.min(canvas.width, canvas.height) * 0.38;
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🚪 CỔNG THOÁT', canvas.width / 2 + Math.cos(ang) * r, canvas.height / 2 + Math.sin(ang) * r);
+      }
+    }
+
+    sfx.heartbeat(distMonster);
+    if (distMonster < 250 && m.state !== 'STUNNED') {
+      const alpha = (1 - distMonster / 250) * 0.38;
+      const vig = ctx.createRadialGradient(canvas.width/2, canvas.height/2, canvas.height*0.25, canvas.width/2, canvas.height/2, canvas.height*0.7);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, `rgba(220, 20, 60, ${alpha})`);
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    document.getElementById('hudMyName').textContent = me.name;
+    document.getElementById('hudHpText').textContent = Math.ceil(me.hp) + '%';
+    document.getElementById('hpBar').style.width = me.hp + '%';
+    document.getElementById('stamBar').style.width = me.stamina + '%';
+    document.getElementById('hudKeys').textContent = `🔑 ${state.collected} / 5`;
+    document.getElementById('hudGoal').textContent = state.gateOpen ? 'Cổng Bắc đã mở!' : 'Tìm 5 chìa khóa';
+
+    if (partner) {
+      document.getElementById('hudPartnerName').textContent = partner.name;
+      document.getElementById('hudPartnerStatus').textContent = partner.downed
+        ? `🆘 Gục (${Math.ceil(partner.bleedTimer)}s)`
+        : `❤️ ${Math.ceil(partner.hp)}%`;
+      const distP = Math.hypot(me.x - partner.x, me.y - partner.y);
+      document.getElementById('tetherBadge').style.display = (!me.downed && !partner.downed && distP < 120) ? 'block' : 'none';
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+
+    if (state.phase === 'playing') {
+      const me = isHost ? state.p1 : state.p2;
+      updateLocalPlayer(me, dt);
+
+      if (isHost) {
+        updateHostWorld(dt);
+        if (conn && conn.open && now - lastNetSend > 38) {
+          lastNetSend = now;
+          conn.send({
+            type: 'state',
+            payload: {
+              phase: state.phase, collected: state.collected, gateOpen: state.gateOpen,
+              keys: state.keys.map(k => k.taken),
+              p1: state.p1 ? {
+                name: state.p1.name, x: state.p1.x, y: state.p1.y, angle: state.p1.angle,
+                hp: state.p1.hp, downed: state.p1.downed, bleedTimer: state.p1.bleedTimer,
+                reviveProgress: state.p1.reviveProgress, pingTimer: state.p1.pingTimer
+              } : null,
+              p2: state.p2 ? {
+                hp: state.p2.hp, downed: state.p2.downed, bleedTimer: state.p2.bleedTimer,
+                reviveProgress: state.p2.reviveProgress
+              } : null,
+              m: { x: state.monster.x, y: state.monster.y, state: state.monster.state }
+            }
+          });
+        }
+      } else if (conn && conn.open && now - lastNetSend > 35 && state.p2) {
+        lastNetSend = now;
+        conn.send({
+          type: 'clientUpdate',
+          x: state.p2.x, y: state.p2.y, angle: state.p2.angle,
+          sprinting: state.p2.sprinting, reviving: state.p2.reviving,
+          ping: !!state.p2._sendPing
+        });
+        state.p2._sendPing = false;
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
