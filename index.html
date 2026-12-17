@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bóng Tối Vĩnh Hằng - Co-op Kinh Dị Online</title>
+  <title>Bóng Tối Dân Gian - Co-op Kinh Dị Online</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body, html {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background: #040407; color: #f1f5f9;
+      background: #040408; color: #f1f5f9;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden; touch-action: none;
     }
@@ -17,35 +17,52 @@
     #lobby {
       position: fixed; inset: 0; z-index: 50;
       display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at center, #1d0914 0%, #040407 75%);
-      padding: 16px; overflow-y: auto;
+      background: radial-gradient(circle at center, #220b16 0%, #040408 78%);
+      padding: 14px; overflow-y: auto;
     }
     .card {
-      width: 100%; max-width: 440px;
-      background: rgba(15, 15, 23, 0.94);
-      border: 1px solid rgba(225, 29, 72, 0.4);
-      border-radius: 16px; padding: 24px;
-      box-shadow: 0 0 45px rgba(225, 29, 72, 0.22);
+      width: 100%; max-width: 480px;
+      background: rgba(14, 14, 22, 0.95);
+      border: 1px solid rgba(225, 29, 72, 0.42);
+      border-radius: 16px; padding: 22px;
+      box-shadow: 0 0 50px rgba(225, 29, 72, 0.22);
       text-align: center;
     }
     .title {
-      font-size: 26px; font-weight: 800; letter-spacing: 1px;
-      color: #fb7185; text-shadow: 0 0 16px rgba(225, 29, 72, 0.65);
-      margin: 0 0 6px;
+      font-size: 25px; font-weight: 800; letter-spacing: 0.8px;
+      color: #fb7185; text-shadow: 0 0 18px rgba(225, 29, 72, 0.65);
+      margin: 0 0 4px;
     }
-    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.45; }
-    .input-group { margin-bottom: 12px; text-align: left; }
-    .input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    input[type="text"] {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
+    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 14px; line-height: 1.45; }
+    .input-group { margin-bottom: 10px; text-align: left; }
+    .input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
       background: #0f172a; border: 1px solid #334155; color: #fff;
-      font-size: 15px; outline: none; transition: border-color 0.2s;
+      font-size: 14px; outline: none; transition: border-color 0.2s;
     }
-    input[type="text"]:focus { border-color: #fb7185; }
-    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    input[type="text"]:focus, select:focus { border-color: #fb7185; }
+
+    /* Chọn nhân vật */
+    .avatar-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .avatar-card {
+      background: #0f172a; border: 2px solid #334155; border-radius: 10px;
+      padding: 8px; cursor: pointer; transition: all 0.2s; text-align: center;
+    }
+    .avatar-card.selected { border-color: #fb7185; background: rgba(225, 29, 72, 0.14); }
+    .avatar-card b { display: block; font-size: 13px; margin-top: 2px; }
+    .avatar-card span { font-size: 11px; color: #94a3b8; }
+
+    .story-preview {
+      font-size: 12px; color: #fda4af; background: rgba(225, 29, 72, 0.08);
+      border-left: 3px solid #e11d48; padding: 8px 10px; border-radius: 6px;
+      text-align: left; margin-bottom: 12px; line-height: 1.45;
+    }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
     button {
       cursor: pointer; border: none; border-radius: 8px;
-      font-weight: 600; font-size: 14px; padding: 11px 14px;
+      font-weight: 600; font-size: 14px; padding: 10px 14px;
       transition: transform 0.1s, background 0.2s;
     }
     button:active { transform: scale(0.97); }
@@ -54,97 +71,89 @@
     .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; flex: 1; }
     .btn-secondary:hover { background: #334155; }
     .btn-copy { background: #db2777; color: #fff; width: 100%; margin-top: 8px; font-size: 13px; }
-    .btn-solo { background: transparent; color: #94a3b8; border: 1px dashed #475569; width: 100%; margin-top: 10px; font-size: 13px; }
+    .btn-solo { background: transparent; color: #94a3b8; border: 1px dashed #475569; width: 100%; margin-top: 8px; font-size: 13px; }
     .btn-solo:hover { color: #fff; border-color: #94a3b8; }
 
     .room-box {
-      margin-top: 14px; padding: 12px; border-radius: 10px;
-      background: rgba(225, 29, 72, 0.1); border: 1px dashed #fb7185;
-      display: none;
+      margin-top: 12px; padding: 10px; border-radius: 10px;
+      background: rgba(225, 29, 72, 0.1); border: 1px dashed #fb7185; display: none;
     }
-    .room-code { font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #fda4af; margin: 4px 0; }
-    .status-text { font-size: 12px; color: #cbd5e1; margin-top: 8px; min-height: 18px; }
-    .guide {
-      margin-top: 14px; text-align: left; font-size: 12px; color: #94a3b8;
-      background: rgba(255,255,255,0.03); padding: 10px 12px; border-radius: 8px; line-height: 1.5;
-    }
+    .room-code { font-size: 26px; font-weight: 800; letter-spacing: 6px; color: #fda4af; margin: 2px 0; }
+    .status-text { font-size: 12px; color: #cbd5e1; margin-top: 8px; min-height: 16px; }
 
     #gameCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
+    /* HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
     .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 16px; gap: 10px; }
     .panel {
-      background: rgba(10, 10, 16, 0.8); backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+      background: rgba(10, 10, 18, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
       padding: 8px 12px; font-size: 13px;
     }
     .bar-wrap { width: 130px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; transition: width 0.15s; }
     #hpBar { background: linear-gradient(90deg, #e11d48, #fb7185); width: 100%; }
     #stamBar { background: linear-gradient(90deg, #0ea5e9, #38bdf8); width: 100%; }
-    .keys-badge { font-size: 16px; font-weight: 700; color: #fbbf24; }
+    .keys-badge { font-size: 15px; font-weight: 700; color: #fbbf24; }
     .tether-badge { font-size: 11px; color: #f472b6; margin-top: 3px; display: none; }
 
+    /* Hộp Cốt Truyện Ma khi nhặt đồ */
+    #loreBox {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+      width: min(92vw, 460px); background: rgba(12, 8, 16, 0.93);
+      border: 1px solid rgba(251, 113, 133, 0.55); border-radius: 12px;
+      padding: 12px 16px; text-align: center; z-index: 25;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+      opacity: 0; transition: opacity 0.4s; pointer-events: none;
+    }
+    #loreTitle { font-size: 12px; color: #fbbf24; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; text-transform: uppercase; }
+    #loreText { font-size: 13px; color: #ffe4e6; font-style: italic; line-height: 1.45; }
+
     .chat-area {
-      position: fixed; left: 14px; bottom: 14px; width: 260px;
+      position: fixed; left: 14px; bottom: 14px; width: 255px;
       pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
     }
     .chat-log {
-      max-height: 105px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      max-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
       font-size: 12px; text-shadow: 1px 1px 2px #000; pointer-events: none;
     }
-    .chat-msg { background: rgba(0,0,0,0.58); padding: 4px 8px; border-radius: 6px; width: fit-content; max-width: 100%; word-break: break-word; }
+    .chat-msg { background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; width: fit-content; max-width: 100%; word-break: break-word; }
     .emotes { display: flex; gap: 4px; flex-wrap: wrap; }
     .emote-btn {
       background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(255,255,255,0.16);
       font-size: 11px; padding: 4px 7px; border-radius: 6px;
     }
-    .chat-input-row { display: flex; gap: 4px; }
     #chatInput { padding: 6px 8px; font-size: 12px; background: rgba(15,23,42,0.88); }
-
-    #banner {
-      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-      background: rgba(225, 29, 72, 0.9); color: #fff; padding: 8px 18px;
-      border-radius: 99px; font-weight: 700; font-size: 14px;
-      opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 20;
-      text-align: center; box-shadow: 0 0 20px rgba(225,29,72,0.55); white-space: nowrap;
-    }
 
     #endScreen {
       position: fixed; inset: 0; z-index: 40; display: none;
       align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); padding: 16px;
+      background: rgba(0,0,0,0.86); backdrop-filter: blur(5px); padding: 16px;
     }
 
     #mobileControls { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 15; }
     .joy-base {
-      position: fixed; left: 22px; bottom: 135px; width: 106px; height: 106px;
+      position: fixed; left: 20px; bottom: 135px; width: 104px; height: 104px;
       border-radius: 50%; background: rgba(255,255,255,0.08);
       border: 2px solid rgba(255,255,255,0.22); pointer-events: auto;
     }
     .joy-stick {
-      position: absolute; left: 33px; top: 33px; width: 40px; height: 40px;
+      position: absolute; left: 32px; top: 32px; width: 40px; height: 40px;
       border-radius: 50%; background: rgba(251, 113, 133, 0.78);
     }
-    .aim-pad {
-      position: fixed; right: 0; top: 70px; bottom: 160px; width: 48%;
-      pointer-events: auto;
-    }
-    .mob-actions {
-      position: fixed; right: 16px; bottom: 24px;
-      display: flex; gap: 10px; pointer-events: auto;
-    }
+    .aim-pad { position: fixed; right: 0; top: 70px; bottom: 155px; width: 48%; pointer-events: auto; }
+    .mob-actions { position: fixed; right: 14px; bottom: 24px; display: flex; gap: 10px; pointer-events: auto; }
     .mob-btn {
-      width: 60px; height: 60px; border-radius: 50%;
+      width: 58px; height: 58px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(255,255,255,0.28);
-      color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
     .mob-btn.active { background: rgba(225, 29, 72, 0.9); border-color: #fda4af; }
 
     @media (max-width: 768px) {
-      .chat-area { width: 185px; bottom: 10px; left: 10px; }
-      .bar-wrap { width: 95px; }
-      #banner { font-size: 12px; padding: 6px 14px; }
+      .chat-area { width: 180px; bottom: 10px; left: 10px; }
+      .bar-wrap { width: 92px; }
     }
   </style>
 </head>
@@ -153,20 +162,44 @@
   <!-- LOBBY -->
   <div id="lobby">
     <div class="card">
-      <h1 class="title">BÓNG TỐI VĨNH HẰNG</h1>
-      <p class="subtitle">Game kinh dị Co-op 2 người • Tìm 5 Chìa Khóa Cổ &amp; Thoát Khỏi Dinh Thự Ma cùng người yêu</p>
+      <h1 class="title">BÓNG TỐI DÂN GIAN</h1>
+      <p class="subtitle">Phiêu lưu kinh dị Co-op 2 người • Dựa trên những câu chuyện ma dân gian Việt Nam</p>
 
       <div class="input-group">
         <label>Tên của bạn:</label>
-        <input type="text" id="playerName" value="Anh" maxlength="14" placeholder="VD: Anh / Em / Tên..." />
+        <input type="text" id="playerName" value="Minh" maxlength="14" placeholder="Nhập tên..." />
       </div>
+
+      <div class="input-group">
+        <label>Chọn nhân vật:</label>
+        <div class="avatar-pick">
+          <div class="avatar-card selected" data-avatar="boy">
+            🧑‍💼 <b>Minh (Nam)</b>
+            <span>Áo cổ phục lam trầm</span>
+          </div>
+          <div class="avatar-card" data-avatar="girl">
+            👩 <b>Lan (Nữ)</b>
+            <span>Áo dài hồng tóc thướt tha</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group" id="chapterGroup">
+        <label>Chọn Chương Truyện Ma:</label>
+        <select id="chapterSelect">
+          <option value="cayda">Chương 1: Oan Hồn Cây Đa (Đình Làng)</option>
+          <option value="bendo">Chương 2: Cô Hồn Bến Đò Vắng (Bến Sông)</option>
+          <option value="mieuhang">Chương 3: Ngôi Miếu Hoang (Quỷ Nhập Tràng)</option>
+        </select>
+      </div>
+      <div class="story-preview" id="storyPreview"></div>
 
       <div class="btn-row">
         <button class="btn-primary" id="btnCreate">Tạo Phòng (Host)</button>
         <button class="btn-secondary" id="btnShowJoin">Vào Phòng</button>
       </div>
 
-      <div id="joinSection" style="display:none; margin-top:12px;">
+      <div id="joinSection" style="display:none; margin-top:10px;">
         <div class="input-group">
           <label>Mã phòng 4 số:</label>
           <input type="text" id="joinCodeInput" maxlength="6" placeholder="VD: 4829" style="text-transform:uppercase; text-align:center; letter-spacing:4px; font-weight:bold;" />
@@ -178,18 +211,11 @@
         <div style="font-size:12px; color:#fda4af;">Mã phòng của hai bạn:</div>
         <div class="room-code" id="displayCode">----</div>
         <button class="btn-copy" id="btnCopyLink">📋 Copy Link Mời Người Yêu</button>
-        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">Đang đợi người yêu vào link hoặc nhập mã...</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:5px;">Đang đợi người yêu vào link hoặc nhập mã...</div>
       </div>
 
-      <button class="btn-solo" id="btnSolo">Chơi Thử 1 Mình (Tập trước)</button>
+      <button class="btn-solo" id="btnSolo">Chơi Thử 1 Mình (Xem cốt truyện)</button>
       <div class="status-text" id="lobbyStatus"></div>
-
-      <div class="guide">
-        <b>Cách chơi:</b><br>
-        • <b>PC:</b> WASD di chuyển • Shift chạy • Chuột soi đèn • Space gọi ny • Giữ E cứu ny<br>
-        • <b>Điện thoại:</b> Joystick trái di chuyển • Vuốt màn hình phải xoay đèn • Bấm nút để Chạy/Gọi/Cứu<br>
-        • 💡 <i>Đứng gần nhau để hồi máu. Cả 2 cùng soi đèn vào Ma để làm nó choáng!</i>
-      </div>
     </div>
   </div>
 
@@ -209,8 +235,8 @@
       </div>
 
       <div class="panel" style="text-align:center;">
-        <div class="keys-badge" id="hudKeys">🔑 0 / 5</div>
-        <div style="font-size:11px; color:#cbd5e1;" id="hudGoal">Tìm 5 chìa khóa</div>
+        <div class="keys-badge" id="hudKeys">🧧 0 / 5</div>
+        <div style="font-size:11px; color:#cbd5e1;" id="hudGoal">Tìm 5 vật phẩm</div>
       </div>
 
       <div class="panel" id="partnerPanel">
@@ -223,17 +249,19 @@
       <div class="chat-log" id="chatLog"></div>
       <div class="emotes">
         <button class="emote-btn" data-msg="❤️ Ở đây nè!">❤️</button>
-        <button class="emote-btn" data-msg="👻 Có ma!">👻 Ma!</button>
-        <button class="emote-btn" data-msg="🔑 Có chìa!">🔑 Chìa!</button>
+        <button class="emote-btn" data-msg="👻 Ma tới kìa!">👻 Ma!</button>
+        <button class="emote-btn" data-msg="✨ Thấy vật phẩm rồi!">✨ Thấy!</button>
         <button class="emote-btn" data-msg="🏃 Chạy mau!">🏃 Chạy!</button>
       </div>
-      <div class="chat-input-row">
-        <input type="text" id="chatInput" placeholder="Nhắn nhanh (Enter)..." maxlength="50" />
-      </div>
+      <input type="text" id="chatInput" placeholder="Nhắn nhanh (Enter)..." maxlength="50" />
     </div>
   </div>
 
-  <div id="banner">Thông báo</div>
+  <!-- HỘP CỐT TRUYỆN -->
+  <div id="loreBox">
+    <div id="loreTitle">CỐT TRUYỆN DÂN GIAN</div>
+    <div id="loreText"></div>
+  </div>
 
   <!-- MOBILE CONTROLS -->
   <div id="mobileControls">
@@ -251,58 +279,166 @@
     <div class="card">
       <h2 class="title" id="endTitle">KẾT THÚC</h2>
       <p class="subtitle" id="endDesc"></p>
-      <button class="btn-primary" id="btnRestart" style="width:100%;">Chơi Lại</button>
-      <button class="btn-secondary" onclick="location.href=location.pathname" style="width:100%; margin-top:8px;">Về Màn Hình Chính</button>
+      <button class="btn-primary" id="btnRestart" style="width:100%;">Chơi Lại Chương Này</button>
+      <button class="btn-secondary" onclick="location.href=location.pathname" style="width:100%; margin-top:8px;">Chọn Chương Khác</button>
     </div>
   </div>
 
 <script>
 (() => {
   // ==========================================
-  // 1. BẢN ĐỒ DINH THỰ (30x22)
+  // 1. DỮ LIỆU 3 CHƯƠNG TRUYỆN MA DÂN GIAN
   // ==========================================
   const TILE = 48;
-  const MAP_STR = [
-    "##############################",
-    "#............#EE#............#",
-    "#.K..##..##..#..#..##..##..K.#",
-    "#....##..##........##..##....#",
-    "####....#####....#####....####",
-    "#..#....#............#....#..#",
-    "#.K......K..........K......K.#",
-    "#..#....#....####....#....#..#",
-    "#..######....#..#....######..#",
-    "#............#..#............#",
-    "####..####..........####..####",
-    "#........#..........#........#",
-    "#.K..##..#...####...#..##..K.#",
-    "#....##......#..#......##....#",
-    "#........#..........#........#",
-    "####..####...####...####..####",
-    "#............#..#............#",
-    "#.K..##..##........##..##..K.#",
-    "#....##..##........##..##....#",
-    "#............PPPP............#",
-    "#..K......................K..#",
-    "##############################"
-  ];
-  const ROWS = MAP_STR.length;
-  const COLS = MAP_STR[0].length;
-
-  function isWall(c, r) {
-    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
-    return MAP_STR[r][c] === '#';
-  }
-
-  const keySpots = [], spawnSpots = [], exitSpots = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const ch = MAP_STR[r][c];
-      if (ch === 'K') keySpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
-      if (ch === 'P') spawnSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
-      if (ch === 'E') exitSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+  const CHAPTERS = {
+    cayda: {
+      title: "Oan Hồn Cây Đa",
+      ghostName: "Ma Nữ Cây Đa",
+      itemIcon: "🧧",
+      itemName: "Lá Bùa Trấn Trạch",
+      goalText: "Tìm 5 Lá Bùa Trấn Trạch",
+      floorA: "#111411", floorB: "#141813", wallColor: "#231e1b", treeColor: "#14301b",
+      ghostSpeed: 126,
+      intro: "Đêm Rằm tháng Bảy, hai bạn lạc vào ngôi làng cổ. Dưới gốc đa đầu đình, tiếng ru ai oán vang lên... Hãy tìm đủ 5 Lá Bùa Trấn Trạch để mở Cổng Làng phía Bắc!",
+      endingWin: "5 Lá Bùa tỏa sáng hóa giải oan khí. Hai bạn nắm chặt tay nhau chạy thoát khỏi gốc đa cổ thụ trước khi trời rạng sáng!",
+      lore: [
+        "Mảnh Ký Ức 1/5: Năm xưa, cô gái tên Mị bị gia đình ép gả cho lão bá hộ độc ác trong làng...",
+        "Mảnh Ký Ức 2/5: Đêm tân hôn, Mị trốn ra gốc đa hẹn ước cùng người thương, nhưng đợi mãi không thấy chàng...",
+        "Mảnh Ký Ức 3/5: Dân làng xì xào dị nghị, nàng tuyệt vọng buộc dải lụa đỏ lên cành đa cao nhất...",
+        "Mảnh Ký Ức 4/5: Từ đó, hễ đêm trăng tròn, bóng áo trắng lại lượn lờ dưới gốc đa tìm những cặp đôi đi lạc...",
+        "Đủ 5 Lá Bùa rồi! Tiếng khóc thét vang trời — Cổng Làng phía Bắc đã mở, chạy mau!"
+      ],
+      map: [
+        "##############################",
+        "#............#EE#............#",
+        "#.K..TT..TT..#..#..TT..TT..K.#",
+        "#....TT..TT........TT..TT....#",
+        "####....#####....#####....####",
+        "#..#....#............#....#..#",
+        "#.K......K..........K......K.#",
+        "#..#....#....TTTT....#....#..#",
+        "#..######....#..#....######..#",
+        "#............#..#............#",
+        "####..####..........####..####",
+        "#........#..........#........#",
+        "#.K..TT..#...####...#..TT..K.#",
+        "#....TT......#..#......TT....#",
+        "#........#..........#........#",
+        "####..####...####...####..####",
+        "#............#..#............#",
+        "#.K..TT..TT........TT..TT..K.#",
+        "#....TT..TT........TT..TT....#",
+        "#............PPPP............#",
+        "#..K......................K..#",
+        "##############################"
+      ]
+    },
+    bendo: {
+      title: "Cô Hồn Bến Đò Vắng",
+      ghostName: "Thủy Quỷ Bến Sông",
+      itemIcon: "🏮",
+      itemName: "Đèn Hoa Đăng",
+      goalText: "Thắp 5 Đèn Hoa Đăng",
+      floorA: "#0f1419", floorB: "#121820", wallColor: "#26201a", treeColor: "#1a2e2b",
+      ghostSpeed: 132,
+      intro: "Sương mù phủ kín bến sông vắng. Chiếc đò nan không người lái trôi vào bờ, mang theo hơi lạnh từ đáy nước... Tìm 5 Đèn Hoa Đăng để soi đường thoát!",
+      endingWin: "5 Ngọn Hoa Đăng trôi sáng rực mặt sông, dẫn lối cho hai bạn thoát khỏi tiếng gọi đò réo rắt!",
+      lore: [
+        "Lời Kể Lão Lái Đò 1/5: Con sông này từng có chuyến đò chở khách sang bờ giữa cơn bão lớn đêm tháng Bảy...",
+        "Lời Kể Lão Lái Đò 2/5: Khi đò nghiêng sắp chìm, kẻ buôn tơ ích kỷ đã đẩy cô gái trẻ xuống dòng nước xiết...",
+        "Lời Kể Lão Lái Đò 3/5: Sáng hôm sau người ta chỉ vớt được chiếc nón lá rách mắc vào bụi lau ven bờ...",
+        "Lời Kể Lão Lái Đò 4/5: Đêm nào sương xuống, dưới mặt nước lại vang lên tiếng gọi đò lạnh sống lưng...",
+        "Đủ 5 Đèn Hoa Đăng rồi! Mặt sông sáng rực — Bến Thuyền phía Bắc đã mở!"
+      ],
+      map: [
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~......#EE#......~~~~~~~",
+        "~~~.K..##....#..#....##..K.~~~",
+        "~~~....##............##....~~~",
+        "~~~~~~...~~~~....~~~~...~~~~~~",
+        "#........~~~~....~~~~........#",
+        "#.K..##................##..K.#",
+        "#....##..K..........K..##....#",
+        "####....#####....#####....####",
+        "#............~~~~............#",
+        "#..K..##.....~~~~.....##..K..#",
+        "#.....##..............##.....#",
+        "####.....####....####.....####",
+        "#........#..........#........#",
+        "#.K..TT..#...K..K...#..TT..K.#",
+        "#....TT................TT....#",
+        "~~~~...####........####...~~~~",
+        "#..........##....##..........#",
+        "#.K..TT................TT..K.#",
+        "#............PPPP............#",
+        "#..K......................K..#",
+        "##############################"
+      ]
+    },
+    mieuhang: {
+      title: "Ngôi Miếu Hoang Trên Đồi",
+      ghostName: "Quỷ Nhập Tràng",
+      itemIcon: "🔔",
+      itemName: "Chuông Đồng Cổ",
+      goalText: "Tìm 5 Chuông Đồng Cổ",
+      floorA: "#161113", floorB: "#1a1316", wallColor: "#2b1d21", treeColor: "#2e241b",
+      ghostSpeed: 140,
+      intro: "Cơn mưa rừng đẩy hai bạn vào ngôi miếu cổ bị niêm phong trăm năm. Tiếng chuông vỡ vang lên trong bóng tối... Tìm 5 Chuông Đồng Cổ để phá phong ấn!",
+      endingWin: "Hồi chuông đồng ngân vang phá tan tà khí. Hai bạn lao ra khỏi ngôi miếu cổ ngay khi mái ngói sụp xuống!",
+      lore: [
+        "Bia Đá Cổ 1/5: Ngôi miếu từng là nơi ẩn cư của một đạo sĩ dùng tà thuật giữ lại xác người thân...",
+        "Bia Đá Cổ 2/5: Đêm Giao Thừa, con mèo đen nhảy qua quan tài gỗ, đánh thức thứ không bao giờ nên tỉnh...",
+        "Bia Đá Cổ 3/5: Cả làng bỏ chạy tán loạn trong đêm, chỉ kịp đóng ván gỗ dán bùa niêm phong cửa miếu...",
+        "Bia Đá Cổ 4/5: Vết cào trên nền đá vẫn còn mới tinh, như vừa có thứ gì đó lê bước qua hành lang này...",
+        "5 Quả Chuông Cổ đã vang lên! Tà khí tan biến — Cổng Miếu phía Bắc đã mở!"
+      ],
+      map: [
+        "##############################",
+        "#............#EE#............#",
+        "#.K..####....#..#....####..K.#",
+        "#....#..........K.......#....#",
+        "#.##.#..TTTT......TTTT..#.##.#",
+        "#..K....................K....#",
+        "####.###.####....####.###.####",
+        "#......#......##......#......#",
+        "#.TTTT.#..K...##...K..#.TTTT.#",
+        "#......#..............#......#",
+        "###..#####..######..#####..###",
+        "#............................#",
+        "#.K..####...TTTTTT...####..K.#",
+        "#....#..................#....#",
+        "#....#..K............K..#....#",
+        "####.#..#####....#####..#.####",
+        "#........#..........#........#",
+        "#.TT..K..#....TT....#..K..TT.#",
+        "#............................#",
+        "#............PPPP............#",
+        "#..K......................K..#",
+        "##############################"
+      ]
     }
+  };
+
+  let selectedAvatar = 'boy';
+  const chapterSelect = document.getElementById('chapterSelect');
+  const storyPreview = document.getElementById('storyPreview');
+  function updatePreview() {
+    storyPreview.textContent = CHAPTERS[chapterSelect.value].intro;
   }
+  chapterSelect.onchange = updatePreview;
+  updatePreview();
+
+  document.querySelectorAll('.avatar-card').forEach(card => {
+    card.onclick = () => {
+      document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedAvatar = card.dataset.avatar;
+      const nameInp = document.getElementById('playerName');
+      if (nameInp.value === 'Minh' || nameInp.value === 'Lan') {
+        nameInp.value = selectedAvatar === 'boy' ? 'Minh' : 'Lan';
+      }
+    };
+  });
 
   // ==========================================
   // 2. ÂM THANH WEB AUDIO API
@@ -319,10 +455,8 @@
     tone(freq, dur, type = 'sine', vol = 0.15, slideTo = null) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
       gain.gain.setValueAtTime(vol, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -340,7 +474,7 @@
         setTimeout(() => this.tone(48, 0.12, 'sine', 0.16 * intensity, 28), 140);
       }
     }
-    pickup() { this.tone(523, 0.12, 'triangle', 0.18, 784); setTimeout(() => this.tone(784, 0.25, 'triangle', 0.15, 1046), 100); }
+    pickup() { this.tone(523, 0.12, 'triangle', 0.18, 784); setTimeout(() => this.tone(784, 0.28, 'triangle', 0.15, 1046), 100); }
     call() { this.tone(440, 0.24, 'sine', 0.13, 660); }
     hit() { this.tone(110, 0.35, 'sawtooth', 0.28, 40); this.tone(145, 0.3, 'square', 0.18, 55); }
     stun() { this.tone(720, 0.32, 'sawtooth', 0.15, 180); }
@@ -349,16 +483,15 @@
   const sfx = new SoundFX();
 
   // ==========================================
-  // 3. MẠNG P2P (PEERJS + MULTI-STUN CHO 4G/WIFI)
+  // 3. MẠNG PEERJS & TRẠNG THÁI GAME
   // ==========================================
-  const APP_PREFIX = "bongoivinhhang-ny-";
+  const APP_PREFIX = "bongtoidangian-ny-";
   const PEER_CONFIG = {
     debug: 0,
     config: {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:global.stun.twilio.com:3478' }
       ]
     }
@@ -383,6 +516,7 @@
   resize();
 
   const state = {
+    chapterId: 'cayda',
     phase: 'lobby',
     keys: [],
     collected: 0,
@@ -390,34 +524,69 @@
     p1: null,
     p2: null,
     monster: null,
-    pings: []
+    pings: [],
+    fireflies: []
   };
 
-  function createPlayer(id, name, spawnIdx, color) {
+  let keySpots = [], spawnSpots = [], exitSpots = [];
+  function parseMapSpots(mapArr) {
+    keySpots = []; spawnSpots = []; exitSpots = [];
+    for (let r = 0; r < mapArr.length; r++) {
+      for (let c = 0; c < mapArr[0].length; c++) {
+        const ch = mapArr[r][c];
+        if (ch === 'K') keySpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+        if (ch === 'P') spawnSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+        if (ch === 'E') exitSpots.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+      }
+    }
+  }
+
+  function isWall(c, r) {
+    const map = CHAPTERS[state.chapterId].map;
+    if (r < 0 || r >= map.length || c < 0 || c >= map[0].length) return true;
+    const ch = map[r][c];
+    return ch === '#' || ch === 'T' || ch === '~';
+  }
+  function blocksLight(c, r) {
+    const map = CHAPTERS[state.chapterId].map;
+    if (r < 0 || r >= map.length || c < 0 || c >= map[0].length) return true;
+    const ch = map[r][c];
+    return ch === '#' || ch === 'T'; // Nước sông không chắn đèn pin!
+  }
+
+  function createPlayer(id, name, avatar, spawnIdx) {
     const sp = spawnSpots[spawnIdx % spawnSpots.length];
     return {
-      id, name, color,
-      x: sp.x, y: sp.y,
-      angle: -Math.PI / 2,
-      hp: 100, stamina: 100,
-      downed: false, bleedTimer: 22,
-      reviveProgress: 0, invuln: 0,
-      sprinting: false, reviving: false,
-      pingTimer: 0
+      id, name, avatar,
+      x: sp.x, y: sp.y, prevX: sp.x, prevY: sp.y, moving: false,
+      angle: -Math.PI / 2, hp: 100, stamina: 100,
+      downed: false, bleedTimer: 22, reviveProgress: 0, invuln: 0,
+      sprinting: false, reviving: false, pingTimer: 0
     };
   }
 
-  function initWorld(presetKeys = null) {
-    const chosen = presetKeys || [...keySpots].sort(() => Math.random() - 0.5).slice(0, 5).map((k, idx) => ({ id: idx, x: k.x, y: k.y, taken: false }));
-    state.keys = chosen;
+  function initWorld(chapterId, presetKeys = null) {
+    state.chapterId = chapterId || chapterSelect.value;
+    const chap = CHAPTERS[state.chapterId];
+    parseMapSpots(chap.map);
+
+    state.keys = presetKeys || [...keySpots].sort(() => Math.random() - 0.5).slice(0, 5).map((k, idx) => ({ id: idx, x: k.x, y: k.y, taken: false }));
     state.collected = 0;
     state.gateOpen = false;
     state.phase = 'playing';
     state.pings = [];
 
-    const myName = document.getElementById('playerName').value.trim() || (isHost ? "Anh" : "Em");
-    state.p1 = createPlayer('p1', isHost ? myName : (state.p1?.name || 'Host'), 0, '#60a5fa');
-    state.p2 = !isSolo ? createPlayer('p2', isHost ? (state.p2?.name || 'Người yêu') : myName, 3, '#f472b6') : null;
+    // Đom đóm bay lập lòe khắp bản đồ
+    state.fireflies = Array.from({ length: 42 }, () => ({
+      x: Math.random() * 30 * TILE,
+      y: Math.random() * 22 * TILE,
+      phase: Math.random() * Math.PI * 2,
+      spd: 0.4 + Math.random() * 0.6
+    }));
+
+    const myName = document.getElementById('playerName').value.trim() || 'Minh';
+    state.p1 = createPlayer('p1', isHost ? myName : (state.p1?.name || 'Minh'), isHost ? selectedAvatar : (state.p1?.avatar || 'boy'), 0);
+    state.p2 = !isSolo ? createPlayer('p2', isHost ? (state.p2?.name || 'Lan') : myName, isHost ? (state.p2?.avatar || 'girl') : selectedAvatar, 3) : null;
 
     state.monster = {
       x: 14.5 * TILE, y: 3.5 * TILE,
@@ -425,10 +594,12 @@
       targetX: 14.5 * TILE, targetY: 9.5 * TILE,
       path: [], pathTimer: 0
     };
+
+    showLore(`Mở Đầu: ${chap.title}`, chap.intro, 6500);
   }
 
   // ==========================================
-  // 4. LOBBY & TỰ ĐỘNG ĐỌC LINK MỜI (?room=XXXX)
+  // 4. LOBBY & KẾT NỐI
   // ==========================================
   const lobbyEl = document.getElementById('lobby');
   const hudEl = document.getElementById('hud');
@@ -437,113 +608,99 @@
   const endScreen = document.getElementById('endScreen');
 
   function setStatus(msg, color = '#cbd5e1') {
-    statusEl.textContent = msg;
-    statusEl.style.color = color;
+    statusEl.textContent = msg; statusEl.style.color = color;
   }
 
-  // Kiểm tra nếu mở từ link mời ?room=XXXX
   const urlRoom = new URLSearchParams(window.location.search).get('room');
   if (urlRoom) {
-    document.getElementById('playerName').value = 'Em';
+    document.querySelector('[data-avatar="girl"]').click();
+    document.getElementById('chapterGroup').style.display = 'none';
+    storyPreview.textContent = "Bạn đã được mời vào chơi cùng người yêu! Chọn nhân vật rồi bấm nút đỏ để vào nhé ❤️";
     document.getElementById('joinSection').style.display = 'block';
     document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
     document.getElementById('btnJoinConfirm').textContent = `Vào Phòng ${urlRoom.toUpperCase()} Với Người Yêu`;
-    setStatus('Bấm nút đỏ ở trên để kết nối ngay với người yêu!', '#f472b6');
   }
 
   document.getElementById('btnCreate').onclick = () => {
-    sfx.init();
-    isHost = true; isSolo = false;
+    sfx.init(); isHost = true; isSolo = false;
     currentRoomCode = Math.floor(1000 + Math.random() * 9000).toString();
-    setStatus('Đang tạo phòng...', '#94a3b8');
+    setStatus('Đang mở phòng...', '#94a3b8');
     document.getElementById('joinSection').style.display = 'none';
 
     if (peer) peer.destroy();
     peer = new Peer(APP_PREFIX + currentRoomCode, PEER_CONFIG);
-
     peer.on('open', () => {
       roomBox.style.display = 'block';
       document.getElementById('displayCode').textContent = currentRoomCode;
-      setStatus('Phòng đã mở! Hãy copy link gửi cho người yêu.', '#4ade80');
+      setStatus('Phòng đã mở! Copy link gửi cho người yêu nhé.', '#4ade80');
     });
-
     peer.on('connection', (connection) => {
       if (conn) { connection.close(); return; }
-      conn = connection;
-      setupConnection();
+      conn = connection; setupConnection();
     });
-
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') document.getElementById('btnCreate').click();
-      else setStatus('Lỗi mạng: ' + err.type, '#f87171');
+      else setStatus('Lỗi kết nối: ' + err.type, '#f87171');
     });
   };
 
   document.getElementById('btnCopyLink').onclick = () => {
     const inviteUrl = `${location.origin}${location.pathname}?room=${currentRoomCode}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(inviteUrl).then(() => {
-        setStatus('Đã copy link mời! Gửi ngay cho người yêu nhé ❤️', '#4ade80');
-      }).catch(() => prompt('Copy link này gửi cho người yêu:', inviteUrl));
-    } else {
-      prompt('Copy link này gửi cho người yêu:', inviteUrl);
-    }
+      navigator.clipboard.writeText(inviteUrl).then(() => setStatus('Đã copy link mời! Gửi qua Zalo/Messenger cho ny nhé ❤️', '#4ade80'))
+        .catch(() => prompt('Copy link này gửi cho người yêu:', inviteUrl));
+    } else prompt('Copy link này gửi cho người yêu:', inviteUrl);
   };
 
   document.getElementById('btnShowJoin').onclick = () => {
-    sfx.init();
-    roomBox.style.display = 'none';
+    sfx.init(); roomBox.style.display = 'none';
     document.getElementById('joinSection').style.display = 'block';
   };
 
   document.getElementById('btnJoinConfirm').onclick = () => {
     sfx.init();
     const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-    if (code.length < 4) { setStatus('Vui lòng nhập đủ mã phòng 4 ký tự!', '#f87171'); return; }
-
+    if (code.length < 4) { setStatus('Nhập đủ mã phòng 4 số nhé!', '#f87171'); return; }
     isHost = false; isSolo = false;
-    setStatus('Đang tìm phòng ' + code + '...', '#94a3b8');
+    setStatus('Đang kết nối tới phòng ' + code + '...', '#94a3b8');
     if (peer) peer.destroy();
     peer = new Peer(undefined, PEER_CONFIG);
-
     peer.on('open', () => {
       conn = peer.connect(APP_PREFIX + code, { reliable: true });
       setupConnection();
     });
-    peer.on('error', () => {
-      setStatus('Không tìm thấy phòng! Hãy chắc chắn người yêu đang mở phòng.', '#f87171');
-    });
+    peer.on('error', () => setStatus('Không tìm thấy phòng! Kiểm tra lại mã nhé.', '#f87171'));
   };
 
   document.getElementById('btnSolo').onclick = () => {
-    sfx.init();
-    isHost = true; isSolo = true;
-    initWorld();
+    sfx.init(); isHost = true; isSolo = true;
+    initWorld(chapterSelect.value);
     startGame();
   };
 
   function setupConnection() {
     conn.on('open', () => {
-      const myName = document.getElementById('playerName').value.trim() || (isHost ? 'Anh' : 'Em');
+      const myName = document.getElementById('playerName').value.trim() || 'Minh';
       if (isHost) {
-        initWorld();
-        state.p1.name = myName;
-        conn.send({ type: 'start', hostName: myName, keys: state.keys });
+        initWorld(chapterSelect.value);
+        state.p1.name = myName; state.p1.avatar = selectedAvatar;
+        conn.send({ type: 'start', chapterId: state.chapterId, hostName: myName, hostAvatar: selectedAvatar, keys: state.keys });
         startGame();
       } else {
-        conn.send({ type: 'hello', name: myName });
+        conn.send({ type: 'hello', name: myName, avatar: selectedAvatar });
       }
     });
 
     conn.on('data', (data) => {
       if (data.type === 'start' && !isHost) {
-        initWorld(data.keys);
-        state.p1.name = data.hostName;
-        state.p2.name = document.getElementById('playerName').value.trim() || 'Em';
+        initWorld(data.chapterId, data.keys);
+        state.p1.name = data.hostName; state.p1.avatar = data.hostAvatar;
+        state.p2.name = document.getElementById('playerName').value.trim() || 'Lan';
+        state.p2.avatar = selectedAvatar;
         startGame();
       } else if (data.type === 'hello' && isHost) {
-        if (state.p2) state.p2.name = data.name;
-        addChat('Hệ thống', `${data.name} đã bước vào dinh thự!`, '#4ade80');
+        if (state.p2) { state.p2.name = data.name; state.p2.avatar = data.avatar; }
+        addChat('Hệ thống', `${data.name} đã cùng bạn bước vào bóng tối!`, '#4ade80');
       } else if (data.type === 'clientUpdate' && isHost && state.p2) {
         state.p2.x = data.x; state.p2.y = data.y; state.p2.angle = data.angle;
         state.p2.sprinting = data.sprinting; state.p2.reviving = data.reviving;
@@ -551,22 +708,20 @@
       } else if (data.type === 'state' && !isHost) {
         applyHostState(data.payload);
       } else if (data.type === 'chat') {
-        addChat(data.sender, data.msg, '#f472b6');
-        sfx.call();
+        addChat(data.sender, data.msg, '#f472b6'); sfx.call();
       } else if (data.type === 'sfx' && !isHost) {
         if (sfx[data.name]) sfx[data.name]();
         if (data.name === 'hit') screenShake = 0.35;
-        if (data.banner) showBanner(data.banner);
+        if (data.loreTitle) showLore(data.loreTitle, data.loreText, 6000);
       } else if (data.type === 'restart' && !isHost) {
         endScreen.style.display = 'none';
-        initWorld(data.keys);
-        state.p1.name = data.hostName;
+        initWorld(data.chapterId, data.keys);
+        state.p1.name = data.hostName; state.p1.avatar = data.hostAvatar;
       }
     });
 
     conn.on('close', () => {
-      showBanner('Người yêu đã thoát hoặc mất kết nối!');
-      addChat('Hệ thống', 'Mất kết nối với người yêu.', '#f87171');
+      showLore('Mất Kết Nối', 'Người yêu đã rời phòng hoặc mất mạng!', 5000);
     });
   }
 
@@ -588,18 +743,18 @@
   document.getElementById('btnRestart').onclick = () => {
     if (isHost) {
       endScreen.style.display = 'none';
-      const p1Name = state.p1.name, p2Name = state.p2?.name;
-      initWorld();
-      state.p1.name = p1Name;
-      if (state.p2 && p2Name) state.p2.name = p2Name;
-      if (conn && conn.open) conn.send({ type: 'restart', keys: state.keys, hostName: p1Name });
+      const p1N = state.p1.name, p1A = state.p1.avatar, p2N = state.p2?.name, p2A = state.p2?.avatar;
+      initWorld(state.chapterId);
+      state.p1.name = p1N; state.p1.avatar = p1A;
+      if (state.p2) { state.p2.name = p2N; state.p2.avatar = p2A; }
+      if (conn && conn.open) conn.send({ type: 'restart', chapterId: state.chapterId, keys: state.keys, hostName: p1N, hostAvatar: p1A });
     } else {
-      showBanner('Đợi chủ phòng bấm Chơi Lại nhé!');
+      showLore('Thông Báo', 'Đợi chủ phòng bấm Chơi Lại nhé!', 2500);
     }
   };
 
   // ==========================================
-  // 5. CHAT & BANNER
+  // 5. CHAT & HỘP CỐT TRUYỆN
   // ==========================================
   const chatInput = document.getElementById('chatInput');
   function sendChat(msg) {
@@ -614,8 +769,7 @@
     const div = document.createElement('div');
     div.className = 'chat-msg';
     div.innerHTML = `<b style="color:${color}">${escapeHtml(sender)}:</b> ${escapeHtml(msg)}`;
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
     while (log.children.length > 20) log.removeChild(log.firstChild);
   }
   function escapeHtml(s) {
@@ -625,17 +779,16 @@
     e.stopPropagation();
     if (e.key === 'Enter') { sendChat(chatInput.value); chatInput.value = ''; chatInput.blur(); }
   });
-  document.querySelectorAll('.emote-btn').forEach(btn => {
-    btn.onclick = () => sendChat(btn.dataset.msg);
-  });
+  document.querySelectorAll('.emote-btn').forEach(btn => { btn.onclick = () => sendChat(btn.dataset.msg); });
 
-  let bannerTimer = null;
-  function showBanner(text) {
-    const b = document.getElementById('banner');
-    b.textContent = text;
-    b.style.opacity = '1';
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => b.style.opacity = '0', 2600);
+  let loreTimer = null;
+  function showLore(title, text, duration = 5500) {
+    document.getElementById('loreTitle').textContent = title;
+    document.getElementById('loreText').textContent = text;
+    const box = document.getElementById('loreBox');
+    box.style.opacity = '1';
+    clearTimeout(loreTimer);
+    loreTimer = setTimeout(() => box.style.opacity = '0', duration);
   }
 
   // ==========================================
@@ -656,7 +809,6 @@
     if (e.code === 'Space' && !e.repeat && state.phase === 'playing') { e.preventDefault(); pendingPing = true; }
     if (e.key === 'Enter' && state.phase === 'playing') chatInput.focus();
   });
-
   window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();
     if (k === 'w' || e.key === 'ArrowUp') input.up = false;
@@ -666,65 +818,36 @@
     if (e.key === 'Shift') input.shift = false;
     if (k === 'e') input.revive = false;
   });
-
   window.addEventListener('mousemove', (e) => { input.mouseX = e.clientX; input.mouseY = e.clientY; });
 
-  // Mobile Joystick
-  const joyBase = document.getElementById('joyBase');
-  const joyStick = document.getElementById('joyStick');
+  const joyBase = document.getElementById('joyBase'), joyStick = document.getElementById('joyStick'), aimPad = document.getElementById('aimPad');
   let joyTouchId = null, aimTouchId = null;
-
-  joyBase.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    joyTouchId = e.changedTouches[0].identifier;
-    updateJoy(e.changedTouches[0]);
-  });
-
-  // Vùng vuốt xoay đèn bên phải màn hình
-  const aimPad = document.getElementById('aimPad');
-  aimPad.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    aimTouchId = e.changedTouches[0].identifier;
-    isTouchAiming = true;
-    updateTouchAim(e.changedTouches[0]);
-  });
-
+  joyBase.addEventListener('touchstart', (e) => { e.preventDefault(); joyTouchId = e.changedTouches[0].identifier; updateJoy(e.changedTouches[0]); });
+  aimPad.addEventListener('touchstart', (e) => { e.preventDefault(); aimTouchId = e.changedTouches[0].identifier; isTouchAiming = true; updateTouchAim(e.changedTouches[0]); });
   window.addEventListener('touchmove', (e) => {
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) updateJoy(t);
       if (t.identifier === aimTouchId) updateTouchAim(t);
     }
   }, { passive: false });
-
   window.addEventListener('touchend', (e) => {
     for (const t of e.changedTouches) {
-      if (t.identifier === joyTouchId) {
-        joyTouchId = null; input.joyX = 0; input.joyY = 0;
-        joyStick.style.left = '33px'; joyStick.style.top = '33px';
-      }
-      if (t.identifier === aimTouchId) {
-        aimTouchId = null; isTouchAiming = false;
-      }
+      if (t.identifier === joyTouchId) { joyTouchId = null; input.joyX = 0; input.joyY = 0; joyStick.style.left = '32px'; joyStick.style.top = '32px'; }
+      if (t.identifier === aimTouchId) { aimTouchId = null; isTouchAiming = false; }
     }
   });
-
   function updateJoy(touch) {
-    const rect = joyBase.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const rect = joyBase.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     let dx = touch.clientX - cx, dy = touch.clientY - cy;
-    const dist = Math.hypot(dx, dy), maxR = 38;
+    const dist = Math.hypot(dx, dy), maxR = 36;
     if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-    joyStick.style.left = (33 + dx) + 'px';
-    joyStick.style.top = (33 + dy) + 'px';
+    joyStick.style.left = (32 + dx) + 'px'; joyStick.style.top = (32 + dy) + 'px';
     input.joyX = dx / maxR; input.joyY = dy / maxR;
   }
-
   function updateTouchAim(touch) {
     const me = isHost ? state.p1 : state.p2;
-    if (!me) return;
-    me.angle = Math.atan2(touch.clientY - canvas.height / 2, touch.clientX - canvas.width / 2);
+    if (me) me.angle = Math.atan2(touch.clientY - canvas.height / 2, touch.clientX - canvas.width / 2);
   }
-
   const bindMobBtn = (id, onDown, onUp) => {
     const el = document.getElementById(id);
     el.addEventListener('touchstart', (e) => { e.preventDefault(); el.classList.add('active'); onDown(); });
@@ -741,19 +864,17 @@
     const minC = Math.floor((x - r) / TILE), maxC = Math.floor((x + r) / TILE);
     const minR = Math.floor((y - r) / TILE), maxR = Math.floor((y + r) / TILE);
     for (let row = minR; row <= maxR; row++) {
-      for (let col = minC; col <= maxC; col++) {
-        if (isWall(col, row)) return true;
-      }
+      for (let col = minC; col <= maxC; col++) if (isWall(col, row)) return true;
     }
     return false;
   }
-
   function moveWithCollision(ent, dx, dy, radius = 13) {
     if (!collidesWall(ent.x + dx, ent.y, radius)) ent.x += dx;
     if (!collidesWall(ent.x, ent.y + dy, radius)) ent.y += dy;
   }
 
   function findPathBFS(sx, sy, tx, ty) {
+    const ROWS = 22, COLS = 30;
     const sc = Math.max(0, Math.min(COLS - 1, Math.floor(sx / TILE)));
     const sr = Math.max(0, Math.min(ROWS - 1, Math.floor(sy / TILE)));
     const tc = Math.max(0, Math.min(COLS - 1, Math.floor(tx / TILE)));
@@ -761,26 +882,21 @@
     if (sc === tc && sr === tr) return [];
     const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const parent = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-    const q = [[sc, sr]];
-    visited[sr][sc] = true;
+    const q = [[sc, sr]]; visited[sr][sc] = true;
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
     let found = false;
-
     while (q.length > 0) {
       const [c, r] = q.shift();
       if (c === tc && r === tr) { found = true; break; }
       for (const [dc, dr] of dirs) {
         const nc = c + dc, nr = r + dr;
         if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !visited[nr][nc] && !isWall(nc, nr)) {
-          visited[nr][nc] = true;
-          parent[nr][nc] = [c, r];
-          q.push([nc, nr]);
+          visited[nr][nc] = true; parent[nr][nc] = [c, r]; q.push([nc, nr]);
         }
       }
     }
     if (!found) return [];
-    const path = [];
-    let cur = [tc, tr];
+    const path = []; let cur = [tc, tr];
     while (cur && !(cur[0] === sc && cur[1] === sr)) {
       path.push({ x: (cur[0] + 0.5) * TILE, y: (cur[1] + 0.5) * TILE });
       cur = parent[cur[1]][cur[0]];
@@ -789,35 +905,28 @@
   }
 
   function hasLineOfSight(x1, y1, x2, y2) {
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const steps = Math.ceil(dist / 14);
+    const dist = Math.hypot(x2 - x1, y2 - y1), steps = Math.ceil(dist / 14);
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
-      if (isWall(Math.floor((x1 + (x2 - x1) * t) / TILE), Math.floor((y1 + (y2 - y1) * t) / TILE))) return false;
+      if (blocksLight(Math.floor((x1 + (x2 - x1) * t) / TILE), Math.floor((y1 + (y2 - y1) * t) / TILE))) return false;
     }
     return true;
   }
 
   function triggerPing(p) {
-    sfx.call();
-    p.pingTimer = 2.6;
+    sfx.call(); p.pingTimer = 2.6;
     state.pings.push({ x: p.x, y: p.y, r: 10, alpha: 1 });
   }
 
   // ==========================================
-  // 8. LOGIC CẬP NHẬT
+  // 8. CẬP NHẬT GAME LOOP
   // ==========================================
   let lastTime = performance.now(), lastNetSend = 0;
 
   function updateLocalPlayer(p, dt) {
     if (!p || state.phase !== 'playing') return;
     p.reviving = input.revive;
-
-    if (pendingPing) {
-      pendingPing = false;
-      triggerPing(p);
-      p._sendPing = true;
-    }
+    if (pendingPing) { pendingPing = false; triggerPing(p); p._sendPing = true; }
     if (p.downed) return;
 
     let vx = (input.right ? 1 : 0) - (input.left ? 1 : 0) + input.joyX;
@@ -840,6 +949,7 @@
   }
 
   function updateHostWorld(dt) {
+    const chap = CHAPTERS[state.chapterId];
     const players = [state.p1, state.p2].filter(Boolean);
     const m = state.monster;
 
@@ -848,14 +958,16 @@
       for (const p of players) {
         if (!p.downed && Math.hypot(p.x - k.x, p.y - k.y) < 28) {
           k.taken = true;
+          const idx = Math.min(4, state.collected);
           state.collected++;
           sfx.pickup();
-          showBanner(`Đã tìm thấy Chìa Khóa (${state.collected}/5)!`);
-          broadcastSfx('pickup', `Đã nhặt Chìa Khóa (${state.collected}/5)!`);
+          const loreStr = chap.lore[idx];
+          showLore(`${chap.itemIcon} ${chap.itemName} (${state.collected}/5)`, loreStr, 6500);
+          broadcastSfx('pickup', `${chap.itemIcon} ${chap.itemName} (${state.collected}/5)`, loreStr);
           if (state.collected >= 5) {
             state.gateOpen = true;
-            showBanner('ĐÃ ĐỦ 5 CHÌA! CHẠY LÊN CỔNG PHÍA BẮC!');
-            broadcastSfx('win', 'CỔNG THOÁT ĐÃ MỞ! CHẠY LÊN PHÍA BẮC!');
+            sfx.win();
+            broadcastSfx('win');
           }
           break;
         }
@@ -868,7 +980,6 @@
         state.p1.hp = Math.min(100, state.p1.hp + 4.5 * dt);
         state.p2.hp = Math.min(100, state.p2.hp + 4.5 * dt);
       }
-
       [[state.p1, state.p2], [state.p2, state.p1]].forEach(([downP, helper]) => {
         if (downP.downed) {
           downP.bleedTimer -= dt;
@@ -877,12 +988,10 @@
             if (downP.reviveProgress >= 1) {
               downP.downed = false; downP.hp = 55; downP.bleedTimer = 22; downP.reviveProgress = 0;
               sfx.pickup();
-              showBanner(`${helper.name} đã cứu ${downP.name}!`);
-              broadcastSfx('pickup', `${helper.name} đã cứu ${downP.name}!`);
+              showLore('Cứu Sống', `${helper.name} đã kéo ${downP.name} thoát khỏi tay tử thần!`, 3500);
+              broadcastSfx('pickup', 'Cứu Sống', `${helper.name} đã cứu ${downP.name}!`);
             }
-          } else {
-            downP.reviveProgress = Math.max(0, downP.reviveProgress - dt * 0.5);
-          }
+          } else downP.reviveProgress = Math.max(0, downP.reviveProgress - dt * 0.5);
         }
       });
     }
@@ -891,7 +1000,7 @@
     for (const p of players) {
       if (p.downed) continue;
       const dx = m.x - p.x, dy = m.y - p.y, dist = Math.hypot(dx, dy);
-      if (dist < 280 && hasLineOfSight(p.x, p.y, m.x, m.y)) {
+      if (dist < 285 && hasLineOfSight(p.x, p.y, m.x, m.y)) {
         let diff = Math.atan2(dy, dx) - p.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -905,12 +1014,10 @@
         if (m.lightExposure >= 1.1) {
           m.state = 'STUNNED'; m.stunTimer = 4.0; m.lightExposure = 0;
           sfx.stun();
-          showBanner('Ánh sáng đèn pin đã làm Ma CHOÁNG 4 giây!');
-          broadcastSfx('stun', 'Ma đã bị làm CHOÁNG! Chạy ngay!');
+          showLore('Ánh Sáng Phá Tà!', `${chap.ghostName} bị ánh sáng đôi làm CHOÁNG 4 giây!`, 3500);
+          broadcastSfx('stun', 'Ánh Sáng Phá Tà!', `${chap.ghostName} đã bị CHOÁNG 4 giây!`);
         }
-      } else {
-        m.lightExposure = Math.max(0, m.lightExposure - dt * 0.4);
-      }
+      } else m.lightExposure = Math.max(0, m.lightExposure - dt * 0.4);
     }
 
     if (m.state === 'STUNNED') {
@@ -946,10 +1053,9 @@
         if (Math.hypot(moveX - m.x, moveY - m.y) < 16) m.path.shift();
       }
       const ang = Math.atan2(moveY - m.y, moveX - m.x);
-      let spd = m.state === 'CHASE' ? (state.collected >= 3 ? 142 : 130) : 88;
+      let spd = m.state === 'CHASE' ? (state.collected >= 3 ? chap.ghostSpeed + 12 : chap.ghostSpeed) : 88;
       if (lightsOnMonster > 0) spd *= 0.65;
-      m.x += Math.cos(ang) * spd * dt;
-      m.y += Math.sin(ang) * spd * dt;
+      m.x += Math.cos(ang) * spd * dt; m.y += Math.sin(ang) * spd * dt;
 
       for (const p of players) {
         if (p.invuln > 0) p.invuln -= dt;
@@ -959,8 +1065,8 @@
           sfx.hit(); broadcastSfx('hit');
           if (p.hp <= 0) {
             p.hp = 0; p.downed = true; p.bleedTimer = 22;
-            showBanner(`${p.name} đã bị đánh gục! Mau lại cứu!`);
-            broadcastSfx('hit', `${p.name} đã bị gục! Mau lại cứu!`);
+            showLore('Nguy Hiểm!', `${p.name} đã ngã gục! Mau chạy lại giữ E để cứu!`, 4000);
+            broadcastSfx('hit', 'Nguy Hiểm!', `${p.name} đã ngã gục! Mau lại cứu!`);
           }
         }
       }
@@ -978,8 +1084,8 @@
     for (const p of players) if (p.pingTimer > 0) p.pingTimer = Math.max(0, p.pingTimer - dt);
   }
 
-  function broadcastSfx(name, banner = null) {
-    if (conn && conn.open) conn.send({ type: 'sfx', name, banner });
+  function broadcastSfx(name, loreTitle = null, loreText = null) {
+    if (conn && conn.open) conn.send({ type: 'sfx', name, loreTitle, loreText });
   }
 
   function applyHostState(pay) {
@@ -987,9 +1093,8 @@
     state.phase = pay.phase; state.collected = pay.collected; state.gateOpen = pay.gateOpen;
     state.keys.forEach((k, i) => { if (pay.keys[i] !== undefined) k.taken = pay.keys[i]; });
     if (state.p1 && pay.p1) {
-      state.p1.name = pay.p1.name;
-      state.p1.x += (pay.p1.x - state.p1.x) * 0.45;
-      state.p1.y += (pay.p1.y - state.p1.y) * 0.45;
+      state.p1.name = pay.p1.name; state.p1.avatar = pay.p1.avatar;
+      state.p1.x += (pay.p1.x - state.p1.x) * 0.45; state.p1.y += (pay.p1.y - state.p1.y) * 0.45;
       state.p1.angle = pay.p1.angle; state.p1.hp = pay.p1.hp;
       state.p1.downed = pay.p1.downed; state.p1.bleedTimer = pay.p1.bleedTimer;
       state.p1.reviveProgress = pay.p1.reviveProgress;
@@ -1010,39 +1115,230 @@
 
   function showEndScreen(isWin) {
     endScreen.style.display = 'flex';
+    const chap = CHAPTERS[state.chapterId];
     const title = document.getElementById('endTitle'), desc = document.getElementById('endDesc');
-    title.textContent = isWin ? 'THOÁT HIỂM THÀNH CÔNG!' : 'BÓNG ĐÊM NUỐT CHỬNG...';
+    title.textContent = isWin ? 'THOÁT KHỎI BÓNG TỐI!' : 'BỊ OAN HỒN GIỮ LẠI...';
     title.style.color = isWin ? '#4ade80' : '#e11d48';
-    desc.textContent = isWin
-      ? (isSolo ? 'Bạn đã thoát khỏi dinh thự ma!' : 'Hai bạn đã sát cánh bên nhau vượt qua bóng đêm kinh hoàng!')
-      : 'Thực thể bóng đêm đã bắt được hai bạn. Bấm Chơi Lại để phục thù!';
+    desc.textContent = isWin ? chap.endingWin : `${chap.ghostName} đã giữ chân hai bạn lại trong màn đêm vĩnh hằng...`;
   }
 
   // ==========================================
-  // 9. ĐỒ HỌA & ÁNH SÁNG ĐÈN PIN
+  // 9. VẼ NHÂN VẬT ĐẸP, MA DÂN GIAN & CẢNH VẬT
   // ==========================================
+  function drawCharacterSprite(p, px, py, tNow) {
+    const dx = p.x - (p.prevX ?? p.x), dy = p.y - (p.prevY ?? p.y);
+    p.moving = Math.hypot(dx, dy) > 0.25;
+    p.prevX = p.x; p.prevY = p.y;
+
+    const facing = Math.cos(p.angle) >= 0 ? 1 : -1;
+    const bob = p.moving && !p.downed ? Math.abs(Math.sin(tNow * 0.014)) * 3 : Math.sin(tNow * 0.004) * 0.8;
+    const legSwing = p.moving && !p.downed ? Math.sin(tNow * 0.016) * 4.5 : 0;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    // Bóng dưới chân
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (p.downed) {
+      ctx.rotate(Math.PI / 2.2);
+      ctx.globalAlpha = 0.75;
+    }
+
+    ctx.save();
+    ctx.translate(0, -bob);
+    ctx.scale(facing, 1);
+
+    if (p.avatar === 'girl') {
+      // Đuôi tóc dài đen mượt đung đưa phía sau
+      const hairWave = Math.sin(tNow * 0.008) * 3;
+      ctx.fillStyle = '#18141c';
+      ctx.beginPath();
+      ctx.moveTo(-4, -12);
+      ctx.quadraticCurveTo(-15, -2 + hairWave, -12, 11 + hairWave);
+      ctx.quadraticCurveTo(-6, 13, -3, 4);
+      ctx.closePath(); ctx.fill();
+
+      // Chân nhỏ
+      ctx.fillStyle = '#fde6d8';
+      ctx.fillRect(-4 + legSwing * 0.5, 9, 3, 6);
+      ctx.fillRect(2 - legSwing * 0.5, 9, 3, 6);
+
+      // Tà áo dài hồng phấn dịu dàng
+      const dressGrad = ctx.createLinearGradient(0, -4, 0, 12);
+      dressGrad.addColorStop(0, '#f472b6');
+      dressGrad.addColorStop(1, '#fbcfe8');
+      ctx.fillStyle = dressGrad;
+      ctx.beginPath();
+      ctx.moveTo(-7, -3); ctx.lineTo(7, -3);
+      ctx.lineTo(9, 11); ctx.lineTo(-9, 11);
+      ctx.closePath(); ctx.fill();
+
+      // Cổ áo trắng
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(0, -3, 3.5, 0, Math.PI); ctx.fill();
+
+      // Khuôn mặt xinh xắn
+      ctx.fillStyle = '#ffe4d6';
+      ctx.beginPath(); ctx.arc(0, -10, 8.5, 0, Math.PI * 2); ctx.fill();
+
+      // Má ửng hồng
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+      ctx.beginPath(); ctx.arc(3.5, -8, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      // Mái tóc ôm mặt & Kẹp hoa đỏ
+      ctx.fillStyle = '#18141c';
+      ctx.beginPath(); ctx.arc(0, -12.5, 8.8, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-4.5, -10, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.arc(-5, -15, 2.6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // NHÂN VẬT NAM (MINH)
+      // Chân bước
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-5 + legSwing * 0.6, 8, 4, 7);
+      ctx.fillRect(1 - legSwing * 0.6, 8, 4, 7);
+
+      // Áo khoác / Cổ phục lam trầm viền vàng đồng
+      const coatGrad = ctx.createLinearGradient(0, -4, 0, 10);
+      coatGrad.addColorStop(0, '#1d4ed8');
+      coatGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = coatGrad;
+      ctx.beginPath(); ctx.roundRect(-8, -4, 16, 14, 4); ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0, 9); ctx.stroke();
+
+      // Khuôn mặt
+      ctx.fillStyle = '#fde2cf';
+      ctx.beginPath(); ctx.arc(0, -10, 8.5, 0, Math.PI * 2); ctx.fill();
+
+      // Tóc nam bồng bềnh lãng tử
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(-1, -13, 9, Math.PI * 0.9, Math.PI * 2.05); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-8, -11); ctx.quadraticCurveTo(0, -19, 8, -12); ctx.lineTo(3, -10); ctx.closePath(); ctx.fill();
+    }
+
+    // Đôi mắt (nhắm khi gục, long lanh khi tỉnh)
+    if (p.downed) {
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1, -10); ctx.lineTo(5, -10); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(3.5, -10, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(4, -10.5, 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Tay cầm đèn pin xoay theo góc chuột
+    if (!p.downed) {
+      ctx.save();
+      ctx.rotate(p.angle);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(6, -2, 8, 4);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(13, -2.5, 2.5, 5);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Tên & Thanh cứu
+    ctx.save();
+    ctx.fillStyle = p.downed ? '#fca5a5' : '#fff';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.downed ? `💀 ${p.name} (${Math.ceil(p.bleedTimer)}s)` : p.name, px, py - 25);
+    if (p.downed && p.reviveProgress > 0) {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(px - 20, py + 19, 40, 5);
+      ctx.fillStyle = '#4ade80'; ctx.fillRect(px - 20, py + 19, 40 * p.reviveProgress, 5);
+    }
+    ctx.restore();
+  }
+
+  function drawFolkloreGhost(m, mx, my, tNow) {
+    const hover = Math.sin(tNow * 0.005) * 6;
+    const sway = Math.sin(tNow * 0.007) * 4;
+    ctx.save();
+    ctx.translate(mx, my + hover);
+
+    // Hào quang âm khí
+    const auraColor = m.state === 'STUNNED' ? 'rgba(56, 189, 248, 0.35)'
+      : (state.chapterId === 'bendo' ? 'rgba(20, 184, 166, 0.3)' : 'rgba(225, 29, 72, 0.34)');
+    ctx.fillStyle = auraColor;
+    ctx.beginPath(); ctx.arc(0, 0, 28 + Math.sin(tNow * 0.01) * 4, 0, Math.PI * 2); ctx.fill();
+
+    // Tà áo ma dài thướt tha rách tua rua
+    const robeColor = state.chapterId === 'cayda' ? '#e2e8f0'
+      : (state.chapterId === 'bendo' ? '#99f6e4' : '#3f1d28');
+    ctx.fillStyle = m.state === 'STUNNED' ? '#bae6fd' : robeColor;
+    ctx.beginPath();
+    ctx.moveTo(-7, -8); ctx.lineTo(7, -8);
+    ctx.quadraticCurveTo(14, 6, 11 + sway, 18);
+    ctx.lineTo(4 + sway, 14); ctx.lineTo(0 + sway, 20); ctx.lineTo(-5 + sway, 14);
+    ctx.lineTo(-12 + sway, 18);
+    ctx.quadraticCurveTo(-14, 6, -7, -8);
+    ctx.closePath(); ctx.fill();
+
+    // Dải lụa đỏ (Ma Cây Đa) hoặc Bùa vàng trên trán (Quỷ Nhập Tràng)
+    if (state.chapterId === 'cayda') {
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-6, -4); ctx.quadraticCurveTo(-16, 4 + sway, -14, 14); ctx.stroke();
+    }
+
+    // Khuôn mặt tái nhợt & Tóc dài rũ rượi
+    ctx.fillStyle = state.chapterId === 'bendo' ? '#ccfbf1' : '#f1f5f9';
+    ctx.beginPath(); ctx.arc(0, -12, 9, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#09090b';
+    ctx.beginPath();
+    ctx.arc(0, -14, 9.5, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.lineTo(12, 4 + sway); ctx.lineTo(6, -5);
+    ctx.lineTo(-6, -5); ctx.lineTo(-12, 4 + sway);
+    ctx.closePath(); ctx.fill();
+
+    if (state.chapterId === 'mieuhang') {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-2, -18, 4, 8);
+    }
+
+    // Đôi mắt đỏ / ma trơi rùng rợn
+    ctx.fillStyle = m.state === 'STUNNED' ? '#38bdf8' : (state.chapterId === 'bendo' ? '#2dd4bf' : '#ff0033');
+    ctx.beginPath(); ctx.arc(-3.5, -11, 2.2, 0, Math.PI * 2); ctx.arc(3.5, -11, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    // Cánh tay vươn ra khi đuổi
+    if (m.state === 'CHASE') {
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-16, 4); ctx.moveTo(8, -3); ctx.lineTo(16, 4); ctx.stroke();
+    }
+
+    // Bùa chú xoay khi bị choáng
+    if (m.state === 'STUNNED') {
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -10, 20, tNow * 0.01, tNow * 0.01 + Math.PI * 1.4); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function castRay(ox, oy, angle, maxDist) {
     const cos = Math.cos(angle), sin = Math.sin(angle);
     for (let d = 0; d < maxDist; d += 8) {
       const x = ox + cos * d, y = oy + sin * d;
-      if (isWall(Math.floor(x / TILE), Math.floor(y / TILE))) return { x, y };
+      if (blocksLight(Math.floor(x / TILE), Math.floor(y / TILE))) return { x, y };
     }
     return { x: ox + cos * maxDist, y: oy + sin * maxDist };
   }
 
   function drawFlashlightCutout(player, camX, camY, flicker = 1) {
     const sx = player.x - camX, sy = player.y - camY;
-    const aura = lctx.createRadialGradient(sx, sy, 8, sx, sy, 84);
+    const aura = lctx.createRadialGradient(sx, sy, 8, sx, sy, 86);
     aura.addColorStop(0, `rgba(0,0,0,${0.95 * flicker})`);
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     lctx.fillStyle = aura;
-    lctx.beginPath(); lctx.arc(sx, sy, 84, 0, Math.PI * 2); lctx.fill();
+    lctx.beginPath(); lctx.arc(sx, sy, 86, 0, Math.PI * 2); lctx.fill();
 
     if (player.downed) return;
-    const fov = 0.78, rays = 36, maxDist = 315, pts = [];
-    for (let i = 0; i <= rays; i++) {
-      pts.push(castRay(player.x, player.y, player.angle - fov / 2 + (fov * i) / rays, maxDist));
-    }
+    const fov = 0.78, rays = 36, maxDist = 320, pts = [];
+    for (let i = 0; i <= rays; i++) pts.push(castRay(player.x, player.y, player.angle - fov / 2 + (fov * i) / rays, maxDist));
     const grad = lctx.createRadialGradient(sx, sy, 10, sx, sy, maxDist);
     grad.addColorStop(0, `rgba(0,0,0,${flicker})`);
     grad.addColorStop(0.65, `rgba(0,0,0,${0.86 * flicker})`);
@@ -1058,31 +1354,49 @@
     const partner = isHost ? state.p2 : state.p1;
     if (!me) return;
 
+    const chap = CHAPTERS[state.chapterId];
+    const map = chap.map;
+    const tNow = performance.now();
+
     const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
     const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
     const camX = me.x - canvas.width / 2 + shakeX;
     const camY = me.y - canvas.height / 2 + shakeY;
 
-    ctx.fillStyle = '#040407';
+    ctx.fillStyle = '#040408';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const startC = Math.max(0, Math.floor(camX / TILE) - 1);
-    const endC = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / TILE) + 1);
+    const endC = Math.min(29, Math.ceil((camX + canvas.width) / TILE) + 1);
     const startR = Math.max(0, Math.floor(camY / TILE) - 1);
-    const endR = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
+    const endR = Math.min(21, Math.ceil((camY + canvas.height) / TILE) + 1);
 
     for (let r = startR; r <= endR; r++) {
       for (let c = startC; c <= endC; c++) {
         const x = c * TILE - camX, y = r * TILE - camY;
-        const ch = MAP_STR[r][c];
+        const ch = map[r][c];
         if (ch === '#') {
-          ctx.fillStyle = '#181826'; ctx.fillRect(x, y, TILE, TILE);
-          ctx.strokeStyle = '#28283e'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+          ctx.fillStyle = chap.wallColor; ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+        } else if (ch === '~') {
+          ctx.fillStyle = '#0a2233'; ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.2)';
+          const wave = Math.sin(tNow * 0.003 + c) * 3;
+          ctx.beginPath(); ctx.moveTo(x + 8, y + 24 + wave); ctx.lineTo(x + 40, y + 24 - wave); ctx.stroke();
+        } else if (ch === 'T') {
+          ctx.fillStyle = chap.floorA; ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = chap.treeColor;
+          ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#451a03';
+          ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, 8, 0, Math.PI * 2); ctx.fill();
+          if (state.chapterId === 'cayda') {
+            ctx.fillStyle = '#e11d48'; ctx.fillRect(x + 12, y + 20, 3, 14);
+          }
         } else {
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#101018' : '#12121c';
+          ctx.fillStyle = (r + c) % 2 === 0 ? chap.floorA : chap.floorB;
           ctx.fillRect(x, y, TILE, TILE);
           if (ch === 'E') {
-            ctx.fillStyle = state.gateOpen ? 'rgba(74, 222, 128, 0.38)' : 'rgba(225, 29, 72, 0.25)';
+            ctx.fillStyle = state.gateOpen ? 'rgba(74, 222, 128, 0.38)' : 'rgba(225, 29, 72, 0.26)';
             ctx.fillRect(x, y, TILE, TILE);
             ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(state.gateOpen ? '🚪' : '🔒', x + TILE / 2, y + TILE / 2 + 7);
@@ -1093,63 +1407,54 @@
 
     if (partner && !me.downed && !partner.downed && Math.hypot(me.x - partner.x, me.y - partner.y) < 120) {
       ctx.save();
-      ctx.strokeStyle = `rgba(244, 114, 182, ${0.42 + Math.sin(performance.now() * 0.008) * 0.25})`;
+      ctx.strokeStyle = `rgba(244, 114, 182, ${0.45 + Math.sin(tNow * 0.008) * 0.25})`;
       ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(me.x - camX, me.y - camY); ctx.lineTo(partner.x - camX, partner.y - camY); ctx.stroke();
       ctx.restore();
     }
 
-    const tNow = performance.now();
     for (const k of state.keys) {
       if (k.taken) continue;
       const kx = k.x - camX, ky = k.y - camY + Math.sin(tNow * 0.005 + k.id) * 3;
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.26)';
       ctx.beginPath(); ctx.arc(kx, ky, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🗝️', kx, ky + 6);
+      ctx.font = '19px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(chap.itemIcon, kx, ky + 6);
     }
 
-    const m = state.monster, mx = m.x - camX, my = m.y - camY;
-    ctx.save();
-    ctx.fillStyle = m.state === 'STUNNED' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(225, 29, 72, 0.3)';
-    ctx.beginPath(); ctx.arc(mx, my, 24 + Math.sin(tNow * 0.01) * 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = m.state === 'STUNNED' ? '#7dd3fc' : '#09090b';
-    ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = m.state === 'STUNNED' ? '#fff' : '#ff0033';
-    ctx.beginPath(); ctx.arc(mx - 5, my - 3, 3, 0, Math.PI * 2); ctx.arc(mx + 5, my - 3, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    drawFolkloreGhost(state.monster, state.monster.x - camX, state.monster.y - camY, tNow);
 
     [state.p1, state.p2].filter(Boolean).forEach(p => {
-      const px = p.x - camX, py = p.y - camY;
-      ctx.save();
-      ctx.fillStyle = p.downed ? '#475569' : p.color;
-      ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(p.downed ? `💀 ${p.name} (${Math.ceil(p.bleedTimer)}s)` : p.name, px, py - 20);
-      if (p.downed && p.reviveProgress > 0) {
-        ctx.fillStyle = '#4ade80'; ctx.fillRect(px - 20, py + 18, 40 * p.reviveProgress, 5);
-      }
-      ctx.restore();
+      drawCharacterSprite(p, p.x - camX, p.y - camY, tNow);
     });
 
-    const distMonster = Math.hypot(me.x - m.x, me.y - m.y);
+    const m = state.monster, distMonster = Math.hypot(me.x - m.x, me.y - m.y);
     const flicker = (distMonster < 165 && m.state !== 'STUNNED' && Math.random() < 0.2) ? 0.55 : 1;
 
     lctx.globalCompositeOperation = 'source-over';
-    lctx.fillStyle = 'rgba(2, 2, 6, 0.965)';
+    lctx.fillStyle = 'rgba(2, 2, 7, 0.962)';
     lctx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
 
     lctx.globalCompositeOperation = 'destination-out';
     drawFlashlightCutout(me, camX, camY, flicker);
-    if (partner && Math.hypot(me.x - partner.x, me.y - partner.y) < 550) {
-      drawFlashlightCutout(partner, camX, camY, 1);
-    }
+    if (partner && Math.hypot(me.x - partner.x, me.y - partner.y) < 550) drawFlashlightCutout(partner, camX, camY, 1);
     ctx.drawImage(lightCanvas, 0, 0);
 
+    // Đom đóm lập lòe nhẹ trong màn đêm
+    for (const f of state.fireflies) {
+      f.phase += 0.03 * f.spd;
+      const fx = f.x + Math.sin(f.phase) * 14 - camX;
+      const fy = f.y + Math.cos(f.phase * 0.8) * 14 - camY;
+      if (fx < -10 || fx > canvas.width + 10 || fy < -10 || fy > canvas.height + 10) continue;
+      const alpha = 0.25 + Math.sin(f.phase * 2) * 0.25;
+      if (alpha > 0.05) {
+        ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+        ctx.beginPath(); ctx.arc(fx, fy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
     for (let i = state.pings.length - 1; i >= 0; i--) {
-      const pg = state.pings[i];
-      pg.r += 2.6; pg.alpha -= 0.015;
+      const pg = state.pings[i]; pg.r += 2.6; pg.alpha -= 0.015;
       if (pg.alpha <= 0) { state.pings.splice(i, 1); continue; }
       ctx.strokeStyle = `rgba(244, 114, 182, ${pg.alpha})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(pg.x - camX, pg.y - camY, pg.r, 0, Math.PI * 2); ctx.stroke();
@@ -1178,8 +1483,7 @@
     if (distMonster < 250 && m.state !== 'STUNNED') {
       const alpha = (1 - distMonster / 250) * 0.38;
       const vig = ctx.createRadialGradient(canvas.width/2, canvas.height/2, canvas.height*0.25, canvas.width/2, canvas.height/2, canvas.height*0.7);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, `rgba(220, 20, 60, ${alpha})`);
+      vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, `rgba(220, 20, 60, ${alpha})`);
       ctx.fillStyle = vig; ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
@@ -1187,8 +1491,8 @@
     document.getElementById('hudHpText').textContent = Math.ceil(me.hp) + '%';
     document.getElementById('hpBar').style.width = me.hp + '%';
     document.getElementById('stamBar').style.width = me.stamina + '%';
-    document.getElementById('hudKeys').textContent = `🔑 ${state.collected} / 5`;
-    document.getElementById('hudGoal').textContent = state.gateOpen ? 'Cổng Bắc đã mở!' : 'Tìm 5 chìa khóa';
+    document.getElementById('hudKeys').textContent = `${chap.itemIcon} ${state.collected} / 5`;
+    document.getElementById('hudGoal').textContent = state.gateOpen ? 'Cổng Bắc đã mở!' : chap.goalText;
 
     if (partner) {
       document.getElementById('hudPartnerName').textContent = partner.name;
@@ -1219,7 +1523,7 @@
               phase: state.phase, collected: state.collected, gateOpen: state.gateOpen,
               keys: state.keys.map(k => k.taken),
               p1: state.p1 ? {
-                name: state.p1.name, x: state.p1.x, y: state.p1.y, angle: state.p1.angle,
+                name: state.p1.name, avatar: state.p1.avatar, x: state.p1.x, y: state.p1.y, angle: state.p1.angle,
                 hp: state.p1.hp, downed: state.p1.downed, bleedTimer: state.p1.bleedTimer,
                 reviveProgress: state.p1.reviveProgress, pingTimer: state.p1.pingTimer
               } : null,
