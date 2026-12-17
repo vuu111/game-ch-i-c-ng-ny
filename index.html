@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bóng Tối Dân Gian 3D - Phiêu Lưu Kinh Dị Co-op</title>
+  <title>Bóng Tối Dân Gian 3D - Phiêu Lưu Sinh Tồn Co-op</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script type="importmap">
     {
@@ -90,12 +90,20 @@
     #crosshair {
       position: fixed; left: 50%; top: 50%; width: 6px; height: 6px;
       margin: -3px 0 0 -3px; border-radius: 50%;
-      background: rgba(255,255,255,0.7); pointer-events: none; z-index: 12; display: none;
+      background: rgba(255,255,255,0.75); pointer-events: none; z-index: 12; display: none;
+    }
+    /* Gợi ý Tương tác [E] ngay tâm ngắm */
+    #interactPrompt {
+      position: fixed; left: 50%; top: 55%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #fbbf24;
+      color: #fef08a; padding: 6px 14px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; pointer-events: none; z-index: 20;
+      display: none; box-shadow: 0 0 18px rgba(251, 191, 36, 0.35); white-space: nowrap;
     }
     #lockHint {
-      position: fixed; left: 50%; top: 58%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.78); border: 1px solid rgba(251,113,133,0.55);
-      padding: 8px 16px; border-radius: 99px; font-size: 13px; color: #fda4af;
+      position: fixed; left: 50%; top: 63%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.8); border: 1px solid rgba(251,113,133,0.55);
+      padding: 8px 16px; border-radius: 99px; font-size: 12.5px; color: #fda4af;
       pointer-events: none; z-index: 18; display: none; text-align: center;
     }
     #bloodOverlay {
@@ -107,23 +115,39 @@
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
     .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 16px; gap: 10px; }
     .panel {
-      background: rgba(10, 11, 19, 0.84); backdrop-filter: blur(6px);
+      background: rgba(10, 11, 19, 0.85); backdrop-filter: blur(6px);
       border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
       padding: 8px 12px; font-size: 13px;
     }
-    .bar-wrap { width: 130px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-wrap { width: 130px; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; transition: width 0.15s; }
     #hpBar { background: linear-gradient(90deg, #e11d48, #fb7185); width: 100%; }
     #stamBar { background: linear-gradient(90deg, #0ea5e9, #38bdf8); width: 100%; }
-    .quest-panel { text-align: center; max-width: 340px; border-color: rgba(251, 191, 36, 0.35); }
-    .quest-chap { font-size: 11px; color: #fb7185; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-    .quest-goal { font-size: 14px; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+    #batBar { background: linear-gradient(90deg, #eab308, #fef08a); width: 100%; }
+    .quest-panel { text-align: center; max-width: 350px; border-color: rgba(251, 191, 36, 0.38); }
+    .quest-chap { font-size: 11px; color: #fb7185; font-weight: 700; text-transform: uppercase; }
+    .quest-goal { font-size: 13.5px; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+    .quest-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
     .tether-badge { font-size: 11px; color: #f472b6; margin-top: 3px; display: none; }
 
-    /* Hộp Hội Thoại Phiêu Lưu */
+    /* Túi Đồ (Inventory) giữa dưới màn hình */
+    .inv-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; pointer-events: auto; z-index: 14;
+    }
+    .inv-slot {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 6px 11px; text-align: center; font-size: 12px;
+      min-width: 74px; cursor: pointer; color: #e2e8f0;
+    }
+    .inv-slot b { display: block; font-size: 15px; }
+    .inv-slot span { font-size: 10px; color: #94a3b8; }
+    .inv-slot.has-item { border-color: #fbbf24; }
+
+    /* Hộp Hội Thoại */
     #loreBox {
-      position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%);
-      width: min(92vw, 540px); background: rgba(10, 8, 16, 0.94);
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      width: min(92vw, 540px); background: rgba(10, 8, 16, 0.95);
       border: 1px solid rgba(251, 113, 133, 0.65); border-radius: 12px;
       padding: 12px 18px; text-align: left; z-index: 25;
       box-shadow: 0 10px 35px rgba(0,0,0,0.85);
@@ -133,18 +157,18 @@
     #loreText { font-size: 13.5px; color: #fff1f2; line-height: 1.5; }
 
     .chat-area {
-      position: fixed; left: 14px; bottom: 14px; width: 250px;
-      pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+      position: fixed; left: 14px; bottom: 14px; width: 235px;
+      pointer-events: auto; display: flex; flex-direction: column; gap: 5px;
     }
     .chat-log {
-      max-height: 95px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
-      font-size: 12px; text-shadow: 1px 1px 2px #000; pointer-events: none;
+      max-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      font-size: 11.5px; text-shadow: 1px 1px 2px #000; pointer-events: none;
     }
     .chat-msg { background: rgba(0,0,0,0.62); padding: 4px 8px; border-radius: 6px; width: fit-content; max-width: 100%; word-break: break-word; }
     .emotes { display: flex; gap: 4px; flex-wrap: wrap; }
     .emote-btn {
       background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(255,255,255,0.16);
-      font-size: 11px; padding: 4px 7px; border-radius: 6px;
+      font-size: 11px; padding: 3px 6px; border-radius: 6px;
     }
     #chatInput { padding: 6px 8px; font-size: 12px; background: rgba(15,23,42,0.88); }
 
@@ -154,33 +178,35 @@
       background: rgba(0,0,0,0.88); backdrop-filter: blur(6px); padding: 16px;
     }
 
-    /* Mobile Touch */
     #mobileControls { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 15; }
     .joy-base {
-      position: fixed; left: 20px; bottom: 135px; width: 102px; height: 102px;
+      position: fixed; left: 18px; bottom: 140px; width: 100px; height: 100px;
       border-radius: 50%; background: rgba(255,255,255,0.08);
       border: 2px solid rgba(255,255,255,0.22); pointer-events: auto;
     }
     .joy-stick {
-      position: absolute; left: 31px; top: 31px; width: 40px; height: 40px;
+      position: absolute; left: 30px; top: 30px; width: 40px; height: 40px;
       border-radius: 50%; background: rgba(251, 113, 133, 0.78);
     }
-    .look-pad { position: fixed; right: 0; top: 75px; bottom: 175px; width: 52%; pointer-events: auto; }
+    .look-pad { position: fixed; right: 0; top: 75px; bottom: 180px; width: 52%; pointer-events: auto; }
     .mob-actions {
-      position: fixed; right: 14px; bottom: 20px;
+      position: fixed; right: 12px; bottom: 78px;
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: auto;
     }
     .mob-btn {
       width: 56px; height: 56px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.86); border: 2px solid rgba(255,255,255,0.28);
+      background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(255,255,255,0.28);
       color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
     .mob-btn.active { background: rgba(225, 29, 72, 0.9); border-color: #fda4af; }
+    .mob-btn.glow { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251,191,36,0.7); color: #fef08a; }
 
     @media (max-width: 768px) {
-      .chat-area { width: 175px; bottom: 10px; left: 10px; }
-      .bar-wrap { width: 88px; }
-      #loreBox { bottom: 155px; }
+      .chat-area { width: 160px; bottom: 8px; left: 8px; }
+      .bar-wrap { width: 85px; }
+      .inv-bar { bottom: 10px; }
+      .inv-slot { min-width: 60px; padding: 4px 7px; font-size: 11px; }
+      #loreBox { bottom: 150px; }
     }
   </style>
 </head>
@@ -190,7 +216,7 @@
   <div id="lobby">
     <div class="card">
       <h1 class="title">BÓNG TỐI DÂN GIAN 3D</h1>
-      <p class="subtitle">Phiêu lưu kinh dị 3D Co-op • Có nhảy vượt rào, cốt truyện hội thoại 3 hồi &amp; 3 chương ma dân gian</p>
+      <p class="subtitle">Vào nhà cổ lụm đồ • Nhảy qua cửa sổ • Giải đố làm nhiệm vụ cùng người yêu</p>
 
       <div class="input-group">
         <label>Tên của bạn:</label>
@@ -214,8 +240,8 @@
       <div class="input-group" id="chapterGroup">
         <label>Chọn Chương Phiêu Lưu:</label>
         <select id="chapterSelect">
-          <option value="cayda">Chương 1: Oan Hồn Cây Đa (Đình Làng)</option>
-          <option value="bendo">Chương 2: Cô Hồn Bến Đò Vắng (Bến Sông)</option>
+          <option value="cayda">Chương 1: Oan Hồn Cây Đa (4 Ngôi Nhà Cổ)</option>
+          <option value="bendo">Chương 2: Cô Hồn Bến Đò Vắng (Xóm Chài Ven Sông)</option>
           <option value="mieuhang">Chương 3: Ngôi Miếu Hoang (Quỷ Nhập Tràng)</option>
         </select>
       </div>
@@ -241,28 +267,31 @@
         <div style="font-size:11px; color:#94a3b8; margin-top:5px;">Đang đợi người yêu vào link hoặc nhập mã...</div>
       </div>
 
-      <button class="btn-solo" id="btnSolo">Chơi Thử 1 Mình (Trải nghiệm phiêu lưu 3D)</button>
+      <button class="btn-solo" id="btnSolo">Chơi Thử 1 Mình (Khám phá nhà &amp; lụm đồ)</button>
       <div class="status-text" id="lobbyStatus"></div>
     </div>
   </div>
 
-  <!-- MÀN HÌNH DẪN TRUYỆN MỞ ĐẦU -->
+  <!-- DẪN TRUYỆN MỞ ĐẦU -->
   <div id="storyIntroScreen">
     <div class="card" style="max-width:540px;">
-      <div style="font-size:12px; color:#fbbf24; font-weight:700; letter-spacing:1px;" id="introChapLabel">CHƯƠNG 1</div>
+      <div style="font-size:12px; color:#fbbf24; font-weight:700;" id="introChapLabel">CHƯƠNG 1</div>
       <h2 class="title" id="introTitle" style="margin-top:4px;">OAN HỒN CÂY ĐA</h2>
       <p id="introStoryBody" style="font-size:14px; color:#e2e8f0; line-height:1.65; text-align:left; background:rgba(255,255,255,0.04); padding:14px; border-radius:10px; border-left:3px solid #fb7185;"></p>
-      <div style="font-size:12px; color:#94a3b8; margin-bottom:14px; text-align:left;">
-        <b>Điều khiển 3D:</b> <code>WASD</code> đi • <code>Space</code> <b>Nhảy qua rào</b> • <code>Shift</code> chạy • <code>F</code> gọi ny • <code>Giữ E</code> cứu ny
+      <div style="font-size:12px; color:#cbd5e1; margin-bottom:14px; text-align:left; line-height:1.55;">
+        <b>Điều khiển:</b><br>
+        • <code>WASD</code> đi • <code>Space</code> <b>Nhảy qua cửa sổ &amp; hàng rào</b> • <code>Shift</code> chạy<br>
+        • <code>E</code> <b>Lụm đồ / Mở rương / Thắp hương / Cứu ny</b> • <code>1</code> Hồi máu • <code>2</code> Ném pháo choáng ma • <code>F</code> Gọi ny
       </div>
-      <button class="btn-primary" id="btnStartAdventure" style="width:100%; font-size:15px;">Bắt Đầu Hành Trình</button>
+      <button class="btn-primary" id="btnStartAdventure" style="width:100%; font-size:15px;">Bước Vào Ngôi Làng</button>
     </div>
   </div>
 
   <div id="gameContainer"></div>
   <div id="bloodOverlay"></div>
   <div id="crosshair"></div>
-  <div id="lockHint">Nhấp vào màn hình để xoay góc nhìn 3D • WASD đi • SPACE Nhảy • F Gọi Ny • E Cứu Ny</div>
+  <div id="interactPrompt">[E] Nhặt vật phẩm</div>
+  <div id="lockHint">Nhấp chuột vào màn hình để xoay góc nhìn 3D • WASD đi • SPACE Nhảy • E Lụm đồ</div>
 
   <!-- HUD -->
   <div id="hud">
@@ -274,12 +303,14 @@
         </div>
         <div class="bar-wrap"><div class="bar-fill" id="hpBar"></div></div>
         <div class="bar-wrap" style="height:5px; margin-top:4px;"><div class="bar-fill" id="stamBar"></div></div>
+        <div class="bar-wrap" style="height:5px; margin-top:4px;"><div class="bar-fill" id="batBar"></div></div>
         <div class="tether-badge" id="tetherBadge">❤️ Đang liên kết hồi máu</div>
       </div>
 
       <div class="panel quest-panel">
         <div class="quest-chap" id="hudChapName">CHƯƠNG 1</div>
-        <div class="quest-goal" id="hudQuestText">Tìm 4 Mảnh Ký Ức (0/4)</div>
+        <div class="quest-goal" id="hudQuestText">NV 1: Vào 4 ngôi nhà tìm đồ</div>
+        <div class="quest-sub" id="hudQuestSub">Chìa khóa sắt: 0/1 • Cổ vật: 0/3</div>
       </div>
 
       <div class="panel" id="partnerPanel">
@@ -288,19 +319,34 @@
       </div>
     </div>
 
+    <!-- TÚI ĐỒ -->
+    <div class="inv-bar">
+      <div class="inv-slot" id="slotKey">
+        <b id="cntKey">0</b>
+        <span>🗝️ Chìa Sắt</span>
+      </div>
+      <div class="inv-slot" id="slotMed" title="Bấm phím 1 để dùng">
+        <b id="cntMed">0</b>
+        <span>🌿 [1] Máu</span>
+      </div>
+      <div class="inv-slot" id="slotFlare" title="Bấm phím 2 để ném">
+        <b id="cntFlare">0</b>
+        <span>🧨 [2] Pháo</span>
+      </div>
+    </div>
+
     <div class="chat-area">
       <div class="chat-log" id="chatLog"></div>
       <div class="emotes">
-        <button class="emote-btn" data-msg="❤️ Ở đây nè!">❤️</button>
-        <button class="emote-btn" data-msg="👻 Ma tới kìa!">👻 Ma!</button>
-        <button class="emote-btn" data-msg="🔮 Về Tế Đàn giữa map!">🔮 Tế Đàn!</button>
-        <button class="emote-btn" data-msg="🏃 Nhảy qua rào chạy!">🏃 Chạy!</button>
+        <button class="emote-btn" data-msg="❤️ Ở trong nhà nè!">❤️</button>
+        <button class="emote-btn" data-msg="👻 Ma vào nhà kìa!">👻 Ma!</button>
+        <button class="emote-btn" data-msg="🗝️ Có chìa khóa rồi!">🗝️ Chìa!</button>
+        <button class="emote-btn" data-msg="🔥 Ra giữa sân thắp hương!">🔥 Hương!</button>
       </div>
       <input type="text" id="chatInput" placeholder="Enter để chat..." maxlength="50" />
     </div>
   </div>
 
-  <!-- HỘP CỐT TRUYỆN & ĐỐI THOẠI -->
   <div id="loreBox">
     <div id="loreTitle">HỘI THOẠI CỐT TRUYỆN</div>
     <div id="loreText"></div>
@@ -312,9 +358,9 @@
     <div class="look-pad" id="lookPad"></div>
     <div class="mob-actions">
       <button class="mob-btn" id="mobJump" style="border-color:#fbbf24; color:#fde047;">Nhảy</button>
+      <button class="mob-btn" id="mobUse">Lụm (E)</button>
       <button class="mob-btn" id="mobSprint">Chạy</button>
       <button class="mob-btn" id="mobCall">Gọi Ny</button>
-      <button class="mob-btn" id="mobRevive">Cứu (E)</button>
     </div>
   </div>
 
@@ -333,50 +379,61 @@
   import * as THREE from 'three';
 
   // ==========================================
-  // 1. CỐT TRUYỆN PHIÊU LƯU 3 CHƯƠNG
+  // 1. BẢN ĐỒ CÓ 4 NGÔI NHÀ & CỐT TRUYỆN 3 CHƯƠNG
   // ==========================================
   const TILE = 3.0;
   const CHAPTER_ORDER = ['cayda', 'bendo', 'mieuhang'];
+
+  // 4 Khung mái nhà cố định cho 4 ngôi nhà trên bản đồ
+  const HOUSE_RECTS = [
+    { c1: 2, r1: 2, c2: 8, r2: 6, label: "Nhà Chính Tây Bắc" },
+    { c1: 21, r1: 2, c2: 27, r2: 6, label: "Nhà Đông Bắc" },
+    { c1: 2, r1: 13, c2: 8, r2: 17, label: "Nhà Tây Nam" },
+    { c1: 21, r1: 13, c2: 27, r2: 17, label: "Nhà Đông Nam" }
+  ];
+
   const CHAPTERS = {
     cayda: {
       chapNum: "CHƯƠNG 1 / 3",
       title: "Oan Hồn Cây Đa",
       ghostName: "Ma Nữ Cây Đa",
       itemIcon: "📜",
-      itemName: "Mảnh Nhật Ký Cũ",
-      floorHex: 0x1b2219, wallHex: 0x3f332c, skyHex: 0x030506,
+      itemName: "Mảnh Ký Ức",
+      floorHex: 0x1a2118, wallHex: 0x45372f, skyHex: 0x030506,
       ghostSpeed: 4.15,
-      intro: "Đêm Rằm tháng Bảy, chuyến xe về quê của Minh và Lan bất ngờ chết máy trước cổng một ngôi làng cổ bỏ hoang. Sương mù bủa vây, từ gốc đa đầu đình vang lên tiếng ru ai oán của một người con gái. Để thoát ra, hai bạn phải tìm đủ 4 Mảnh Nhật Ký giải mã bí ẩn, sau đó quay về Tế Đàn Cổ giữa làng phá phong ấn!",
-      endingWin: "Tế Đàn rực sáng phá tan kết giới! Minh nắm chặt tay Lan nhảy qua những hàng rào gỗ mục, lao thẳng ra khỏi Cổng Làng khi ánh bình minh vừa ló dạng. Nhưng phía xa, con đường dẫn về bến sông vẫn còn phủ đầy sương trắng...",
-      lore: [
-        { speaker: "Lan đọc mảnh giấy", text: "“Anh ơi, trên lá bùa viết: Năm xưa cô gái tên Mị bị ép gả cho lão bá hộ độc ác... Đêm tân hôn cô trốn ra gốc đa hẹn ước với người yêu.”" },
-        { speaker: "Minh thì thầm", text: "“Mảnh thứ hai kể rằng chàng trai không tới kịp vì bị người nhà bá hộ đánh ngất. Mị tuyệt vọng nghĩ mình bị phản bội...”" },
-        { speaker: "Tiếng vọng trong gió", text: "“Dân làng xua đuổi ta... Ta buộc dải lụa đỏ lên cành đa cao nhất... Kẻ nào có đôi đi ngang qua đây đều phải ở lại!”" },
-        { speaker: "Lan hoảng hốt", text: "“Đủ 4 Mảnh Ký Ức rồi! Mau chạy về Tế Đàn Phát Sáng ở giữa làng để hóa giải oan hồn cho cô ấy!”" }
-      ],
-      sealMsg: "PHONG ẤN ĐÃ VỠ! Ma Nữ Cây Đa gầm lên giận dữ — Cổng Xanh phía Bắc đã mở, nhảy qua rào chạy ngay!",
+      intro: "Đêm Rằm tháng Bảy, xe của Minh và Lan chết máy trước một ngôi làng cổ bỏ hoang có 4 nếp nhà gỗ tối tăm. Từ gốc đa đầu đình vang lên tiếng khóc ai oán. Hai bạn phải bước vào các ngôi nhà lụm đồ sinh tồn, tìm Chìa Khóa Sắt mở Rương Cổ ở Nhà Chính Tây Bắc, rồi ra giữa sân thắp sáng 2 Đỉnh Hương để thoát thân!",
+      endingWin: "Hai Đỉnh Hương bùng cháy xua tan oan khí! Minh và Lan nhảy qua hàng rào gỗ lao thẳng ra khỏi Cổng Làng khi trời vừa hửng sáng. Nhưng con đường phía trước lại dẫn thẳng xuống một bến sông phủ kín sương mù...",
+      lore: {
+        ironKey: { speaker: "Minh tìm thấy Chìa Khóa Sắt", text: "“Chìa khóa đồng rỉ sét đây rồi! Giờ mình lên Nhà Chính Tây Bắc mở cái Rương Cổ bị khóa xem bên trong giấu gì!”" },
+        needKey: { speaker: "Rương Cổ Bị Khóa", text: "“Ổ khóa sắt rất chắc! Hãy vào căn nhà gỗ phía Tây Nam tìm Chìa Khóa Sắt trước đã!”" },
+        chest: { speaker: "Mở Rương Cổ Thành Công", text: "“Trong rương là bức thư tuyệt mệnh của Mị: ‘Chàng hẹn dưới gốc đa, nhưng ta đợi đến tàn canh vẫn chẳng thấy bóng người...’”" },
+        relic0: { speaker: "Lan đọc Mảnh Ký Ức", text: "“Năm xưa Mị bị ép gả cho lão bá hộ độc ác. Đêm tân hôn nàng trốn ra gốc đa đầu làng chờ người yêu...”" },
+        relic1: { speaker: "Tiếng vọng trong gió", text: "“Dân làng xì xào xua đuổi... Ta buộc dải lụa đỏ lên cành đa cao nhất. Hễ ai có đôi đi qua đều phải ở lại!”" },
+        allRelics: { speaker: "Đã đủ 3 Cổ Vật!", text: "“Nhanh ra giữa sân thắp sáng 2 Đỉnh Hương (bấm E) để phá phong ấn Cổng Làng!”" },
+        sealBreak: "HAI ĐỈNH HƯƠNG ĐÃ SÁNG RỰC! Ma Nữ Cây Đa gầm lên lao tới — Nhảy qua cửa sổ hoặc hàng rào chạy ra Cổng Xanh phía Bắc!"
+      },
       map: [
         "##############################",
         "#............#EE#............#",
-        "#.K..TT..TT..#..#..TT..TT..K.#",
-        "#....TT..TT..B..B..TT..TT....#",
-        "####....#####....#####....####",
-        "#..#....#............#....#..#",
-        "#.K..BB...................K..#",
-        "#..#....#....TTTT....#....#..#",
-        "#..######....#..#....######..#",
-        "#.......B....#..#....B.......#",
-        "####..####..........####..####",
-        "#.............A..............#",
-        "#.K..TT..#...BBBB...#..TT..K.#",
-        "#....TT......#..#......TT....#",
-        "#........#..........#........#",
-        "####..####...####...####..####",
+        "#.###W###....#..#....###W###.#",
+        "#.#IIIII#....B..B....#IIIII#.#",
+        "#.WIIIIID............DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###D###....TTTT....###D###.#",
         "#............#..#............#",
-        "#.K..TT..TT..B..B..TT..TT..K.#",
-        "#....TT..TT........TT..TT....#",
+        "#..TT.....B..#..#..B.....TT..#",
+        "#............H..H............#",
+        "#.............AA.............#",
+        "#......BB..........BB........#",
+        "#............................#",
+        "#.###D###............###D###.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.WIIIIID....BBBB....DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###W###............###W###.#",
         "#............PPPP............#",
-        "#..K......................K..#",
+        "#..TT....................TT..#",
+        "#............................#",
         "##############################"
       ]
     },
@@ -385,41 +442,43 @@
       title: "Cô Hồn Bến Đò Vắng",
       ghostName: "Thủy Quỷ Bến Sông",
       itemIcon: "🏮",
-      itemName: "Đèn Hoa Đăng Ký Ức",
+      itemName: "Hoa Đăng Ký Ức",
       floorHex: 0x161f29, wallHex: 0x3b2f24, skyHex: 0x02060b,
       ghostSpeed: 4.35,
-      intro: "Thoát khỏi ngôi làng, Minh và Lan đi dọc bờ sông tìm đường ra quốc lộ. Nhưng sương mù dày đặc cuốn hai người tới một bến đò vắng tanh. Dưới làn nước đen ngòm vang lên tiếng gọi đò lạnh lẽo... Hãy thắp sáng 4 Đèn Hoa Đăng rồi kích hoạt Tế Đàn Giữa Bến!",
-      endingWin: "4 Ngọn Hoa Đăng trôi sáng rực trên mặt nước, soi rõ con đường thoát khỏi tiếng gọi đò ai oán. Hai bạn chạy men theo triền đê lên ngọn đồi phía trước để trú mưa...",
-      lore: [
-        { speaker: "Lời kể trên bến gỗ", text: "“Con sông này từng có chuyến đò đêm chở khách giữa cơn bão lớn tháng Bảy. Mái chèo gãy đôi giữa dòng nước xoáy...”" },
-        { speaker: "Lan run rẩy", text: "“Trong ngọn đèn viết: Khi thuyền sắp chìm, gã thương buôn ích kỷ đã đẩy cô gái trẻ xuống sông để giữ chỗ cho hòm vàng của hắn.”" },
-        { speaker: "Minh soi đèn xuống nước", text: "“Sáng hôm sau người ta chỉ tìm thấy chiếc nón lá rách mắc vào bụi lau... Hồn cô ấy vẫn lạnh lẽo dưới đáy sông từ đó.”" },
-        { speaker: "Lan reo lên", text: "“Đủ 4 Đèn Hoa Đăng rồi! Cột sáng ở Tế Đàn Giữa Bến đã hiện lên, mình chạy về đó cầu siêu cho cô ấy thôi!”" }
-      ],
-      sealMsg: "HOA ĐĂNG RỰC SÁNG! Thủy Quỷ lao lên từ mặt sông — Cổng Bến phía Bắc đã mở, chạy mau!",
+      intro: "Thoát khỏi ngôi làng, hai bạn lạc xuống xóm chài ven sông có 4 căn chòi gỗ mục nát. Dưới làn nước đen kịt vang lên tiếng gọi đò lạnh lẽo... Hãy vào các căn chòi tìm Chìa Khóa Sắt, mở Rương Hoa Đăng ở Chòi Tây Bắc rồi thắp 2 Đỉnh Hương trên bến!",
+      endingWin: "Ánh lửa từ 2 Đỉnh Hương và Hoa Đăng soi rực mặt sông, đẩy lùi Thủy Quỷ xuống đáy nước. Minh và Lan chạy men theo triền đê lên ngọn đồi phía trước...",
+      lore: {
+        ironKey: { speaker: "Lan nhặt Chìa Khóa Sắt", text: "“Tìm thấy chìa khóa rồi anh ơi! Mau sang Chòi Tây Bắc mở hòm gỗ xem có Hoa Đăng cuối cùng không!”" },
+        needKey: { speaker: "Hòm Gỗ Bị Khóa", text: "“Hòm bị khóa chặt bằng xích sắt! Hãy tìm Chìa Khóa Sắt ở Chòi Tây Nam nhé!”" },
+        chest: { speaker: "Mở Hòm Gỗ Ven Sông", text: "“Ngọn Hoa Đăng cuối cùng đây rồi! Trên thân đèn viết: ‘Gã lái buôn ích kỷ đã đẩy cô gái trẻ xuống dòng nước xoáy...’”" },
+        relic0: { speaker: "Lời kể trên vách gỗ", text: "“Đêm bão tháng Bảy năm ấy, chuyến đò chở khách nghiêng chao giữa khúc sông sâu...”" },
+        relic1: { speaker: "Minh soi đèn xuống bến", text: "“Sáng hôm sau người ta chỉ vớt được chiếc nón lá rách mắc vào bụi lau. Oan hồn cô ấy vẫn đợi kẻ trả giá.”" },
+        allRelics: { speaker: "Đủ 3 Hoa Đăng rồi!", text: "“Chạy ra Tế Đàn Giữa Bến thắp sáng 2 Đỉnh Hương (bấm E) để mở lối thoát phía Bắc!”" },
+        sealBreak: "BẾN SÔNG RỰC SÁNG! Thủy Quỷ lao lên từ mặt nước — Chạy ra Cổng Xanh phía Bắc ngay!"
+      },
       map: [
         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "~~~~~~~......#EE#......~~~~~~~",
-        "~~~.K..##....#..#....##..K.~~~",
-        "~~~....##....B..B....##....~~~",
-        "~~~~~~...~~~~....~~~~...~~~~~~",
-        "#........~~~~....~~~~........#",
-        "#.K..##................##..K.#",
-        "#....##..K..........K..##....#",
-        "####....#####....#####....####",
+        "#.###W###....#..#....###W###.#",
+        "#.#IIIII#....B..B....#IIIII#.#",
+        "#.WIIIIID............DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###D###....~~~~....###D###.#",
         "#............~~~~............#",
-        "#..K..##.....~~~~.....##..K..#",
-        "#.....##......A.......##.....#",
-        "####.....####BBBB####.....####",
-        "#........#..........#........#",
-        "#.K..TT..#...K..K...#..TT..K.#",
-        "#....TT................TT....#",
-        "~~~~...####........####...~~~~",
-        "#.......B..##....##..B.......#",
-        "#.K..TT................TT..K.#",
+        "#..TT.....B..........B...TT..#",
+        "#............H..H............#",
+        "#.............AA.............#",
+        "#......BB..........BB........#",
+        "#............~~~~............#",
+        "#.###D###....~~~~....###D###.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.WIIIIID....BBBB....DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###W###............###W###.#",
         "#............PPPP............#",
-        "#..K......................K..#",
-        "##############################"
+        "#..TT....................TT..#",
+        "#............................#",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
       ]
     },
     mieuhang: {
@@ -427,40 +486,42 @@
       title: "Ngôi Miếu Hoang Trên Đồi",
       ghostName: "Quỷ Nhập Tràng",
       itemIcon: "🔔",
-      itemName: "Chuông Đồng Trấn Tà",
+      itemName: "Chuông Đồng Cổ",
       floorHex: 0x21181c, wallHex: 0x452a32, skyHex: 0x060204,
       ghostSpeed: 4.65,
-      intro: "Cơn mưa rừng xối xả đẩy Minh và Lan vào trú tạm trong một ngôi miếu cổ bị dán bùa niêm phong trăm năm. Bất ngờ cánh cửa sau đóng sầm lại! Tiếng chuông đồng vỡ vang lên, một bóng đen dán bùa rách trên trán chậm rãi bước ra từ gian thờ... Đây là thử thách cuối cùng!",
-      endingWin: "Tiếng Chuông Đồng ngân vang xé tan màn đêm! Quỷ Nhập Tràng gục xuống hóa thành tro bụi. Minh và Lan lao ra khỏi ngôi miếu hoang đúng lúc ánh nắng ban mai chiếu rọi đỉnh đồi — hai bạn đã cùng nhau sống sót trở về!",
-      lore: [
-        { speaker: "Dòng khắc trên bia đá", text: "“Ngôi miếu này từng giam giữ thi thể một tà sư luyện thuật trường sinh. Dân làng phải dùng 4 Chuông Đồng khóa trận...”" },
-        { speaker: "Minh cảnh giác", text: "“Đêm giao thừa trăm năm trước, con mèo đen nhảy qua quan tài gỗ — đánh thức Quỷ Nhập Tràng trỗi dậy!”" },
-        { speaker: "Lan nắm tay Minh", text: "“Vết cào trên cột đá còn mới lắm... Bốn quả chuông đã bị tháo xuống rải khắp các hành lang tối này.”" },
-        { speaker: "Minh nói nhanh", text: "“Đủ 4 Chuông Đồng rồi! Về Tế Đàn Giữa Miếu rung chuông phá phong ấn lần cuối nào em!”" }
-      ],
-      sealMsg: "CHUÔNG ĐỒNG NGÂN VANG! Quỷ Nhập Tràng nổi điên — Cổng Miếu phía Bắc đã mở, thoát ra ngay!",
+      intro: "Cơn mưa rừng đẩy hai bạn vào khu miếu cổ gồm 4 gian điện thờ đổ nát. Cánh cửa đá đóng sầm! Quỷ Nhập Tràng dán bùa rách trên trán bắt đầu lê bước tìm mồi... Hãy lụm Pháo Trấn Tà, tìm Chìa Khóa Sắt, mở Rương ở Gian Thờ Tây Bắc và thắp 2 Đỉnh Hương để phá giải lời nguyền cuối cùng!",
+      endingWin: "Hai Đỉnh Hương bùng cháy cùng tiếng Chuông Đồng ngân vang xé tan tà khí! Quỷ Nhập Tràng tan thành tro bụi. Minh và Lan lao ra khỏi ngôi miếu đúng lúc bình minh rực rỡ chiếu xuống đỉnh đồi!",
+      lore: {
+        ironKey: { speaker: "Minh nhặt Chìa Khóa Sắt", text: "“Chìa khóa đồng đây rồi! Mau chạy lên Gian Thờ Tây Bắc mở Rương Trấn Tà!”" },
+        needKey: { speaker: "Rương Trấn Tà Khóa Chặt", text: "“Không mở được! Chìa khóa đang nằm ở Gian Điện Tây Nam!”" },
+        chest: { speaker: "Mở Rương Trấn Tà", text: "“Quả Chuông Đồng thứ 3 đây rồi! Dòng chữ khắc: ‘Đêm giao thừa con mèo đen nhảy qua quan tài đánh thức tà thi...’”" },
+        relic0: { speaker: "Bia đá trong gian điện", text: "“Ngôi miếu này từng giam giữ thi thể một tà sư luyện thuật bất tử bằng máu tươi...”" },
+        relic1: { speaker: "Lan thì thầm", text: "“Vết cào trên cột đá còn mới lắm! Dùng Pháo Trấn Tà (phím 2) nếu bị nó chặn đường nha anh!”" },
+        allRelics: { speaker: "Đủ 3 Chuông Đồng rồi!", text: "“Chạy về giữa sân thắp sáng 2 Đỉnh Hương (bấm E) để mở cổng thoát cuối cùng!”" },
+        sealBreak: "PHONG ẤN CUỐI CÙNG ĐÃ VỠ! Quỷ Nhập Tràng nổi điên — Chạy ra Cổng Xanh phía Bắc ngay!"
+      },
       map: [
         "##############################",
         "#............#EE#............#",
-        "#.K..####....#..#....####..K.#",
-        "#....#..........K.......#....#",
-        "#.##.#..TTTT......TTTT..#.##.#",
-        "#..K.........BBBB.......K....#",
-        "####.###.####....####.###.####",
-        "#......#......##......#......#",
-        "#.TTTT.#..K...##...K..#.TTTT.#",
-        "#......#..............#......#",
-        "###..#####..######..#####..###",
-        "#.............A..............#",
-        "#.K..####...TTTTTT...####..K.#",
-        "#....#..................#....#",
-        "#....#..K............K..#....#",
-        "####.#..#####....#####..#.####",
-        "#........#..........#........#",
-        "#.TT..K..#...BBBB...#..K..TT.#",
-        "#............................#",
+        "#.###W###....#..#....###W###.#",
+        "#.#IIIII#....B..B....#IIIII#.#",
+        "#.WIIIIID............DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###D###.TT......TT.###D###.#",
+        "#............#..#............#",
+        "#..BB.....B..#..#..B.....BB..#",
+        "#............H..H............#",
+        "#.............AA.............#",
+        "#......BB..........BB........#",
+        "#...TTTT..............TTTT...#",
+        "#.###D###............###D###.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.WIIIIID....BBBB....DIIIIIW.#",
+        "#.#IIIII#............#IIIII#.#",
+        "#.###W###............###W###.#",
         "#............PPPP............#",
-        "#..K......................K..#",
+        "#..BB....................BB..#",
+        "#............................#",
         "##############################"
       ]
     }
@@ -483,7 +544,7 @@
   });
 
   // ==========================================
-  // 2. ÂM THANH WEB AUDIO
+  // 2. ÂM THANH
   // ==========================================
   class SoundFX {
     constructor() { this.ctx = null; this.lastBeat = 0; }
@@ -516,19 +577,20 @@
       }
     }
     jump() { this.tone(180, 0.12, 'sine', 0.08, 320); }
-    pickup() { this.tone(523, 0.12, 'triangle', 0.18, 784); setTimeout(() => this.tone(784, 0.28, 'triangle', 0.15, 1046), 100); }
+    pickup() { this.tone(523, 0.12, 'triangle', 0.18, 784); setTimeout(() => this.tone(784, 0.25, 'triangle', 0.15, 1046), 100); }
+    fire() { this.tone(240, 0.25, 'sawtooth', 0.15, 620); }
     seal() { this.tone(130, 0.6, 'sawtooth', 0.22, 65); setTimeout(() => this.tone(660, 0.5, 'triangle', 0.18, 880), 150); }
     call() { this.tone(440, 0.24, 'sine', 0.14, 660); }
     hit() { this.tone(110, 0.35, 'sawtooth', 0.28, 40); this.tone(145, 0.3, 'square', 0.18, 55); }
-    stun() { this.tone(720, 0.32, 'sawtooth', 0.15, 180); }
+    stun() { this.tone(720, 0.35, 'sawtooth', 0.2, 180); }
     win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.45, 'triangle', 0.16), i * 110)); }
   }
   const sfx = new SoundFX();
 
   // ==========================================
-  // 3. MẠNG PEERJS & TRẠNG THÁI GAME
+  // 3. TRẠNG THÁI MẠNG & ĐỐI TƯỢNG TƯƠNG TÁC
   // ==========================================
-  const APP_PREFIX = "bongtoiphieuluu3d-";
+  const APP_PREFIX = "bongtoilangco3d-";
   const PEER_CONFIG = {
     debug: 0,
     config: {
@@ -546,21 +608,61 @@
 
   const state = {
     chapterId: 'cayda', phase: 'lobby',
-    stage: 1, // 1: tìm 4 mảnh ký ức, 2: kích hoạt Tế Đàn giữa map, 3: chạy thoát Cổng Bắc
-    keys: [], collected: 0, gateOpen: false,
+    stage: 1, // 1: Tìm chìa + cổ vật trong 4 nhà | 2: Thắp 2 Đỉnh Hương giữa sân | 3: Chạy ra Cổng Bắc
+    ironKeyTaken: false,
+    chestOpened: false,
+    relics: [false, false, false], // [0]: Nhà Đông Nam, [1]: Nhà Đông Bắc, [2]: Trong Rương Nhà Tây Bắc
+    braziers: [false, false], // 2 Đỉnh Hương
+    lootTaken: [], // Supply items
+    gateOpen: false,
     p1: null, p2: null, monster: null
   };
 
-  let keySpots = [], spawnSpots = [], exitSpots = [], altarPos = { x: 14.5 * TILE, z: 11.5 * TILE };
+  // Túi đồ cá nhân của máy hiện tại
+  const myInv = { medkits: 0, flares: 1, battery: 100 }; // Tặng sẵn 1 Pháo Trấn Tà làm vốn!
+
+  // Định nghĩa vị trí đồ đạc bên trong 4 ngôi nhà & sân đình
+  function createInteractables() {
+    return [
+      // Trong Nhà Tây Nam (cols 2..8, rows 13..17)
+      { id: 'ironKey', kind: 'ironKey', x: 5.5 * TILE, z: 15.5 * TILE, label: '🗝️ [E] Nhặt Chìa Khóa Sắt', table: true },
+      { id: 'loot_0', kind: 'battery', x: 3.5 * TILE, z: 14.3 * TILE, label: '🔋 [E] Nhặt Pin Đèn Pin (+60%)', table: false },
+      { id: 'loot_1', kind: 'flare', x: 7.5 * TILE, z: 16.5 * TILE, label: '🧨 [E] Nhặt Pháo Trấn Tà', table: false },
+
+      // Trong Nhà Đông Nam (cols 21..27, rows 13..17)
+      { id: 'relic_0', kind: 'relic', idx: 0, x: 24.5 * TILE, z: 15.5 * TILE, label: '✨ [E] Nhặt Cổ Vật #1', table: true },
+      { id: 'loot_2', kind: 'medkit', x: 26.5 * TILE, z: 14.3 * TILE, label: '🌿 [E] Nhặt Thảo Dược Hồi Máu', table: false },
+      { id: 'loot_3', kind: 'battery', x: 22.5 * TILE, z: 16.5 * TILE, label: '🔋 [E] Nhặt Pin Đèn Pin (+60%)', table: false },
+
+      // Trong Nhà Chính Tây Bắc (cols 2..8, rows 2..6)
+      { id: 'chest', kind: 'chest', x: 5.5 * TILE, z: 4.5 * TILE, label: '📦 [E] Mở Rương Cổ (Cần Chìa Sắt)', table: false },
+      { id: 'loot_4', kind: 'flare', x: 3.5 * TILE, z: 3.3 * TILE, label: '🧨 [E] Nhặt Pháo Trấn Tà', table: false },
+      { id: 'loot_5', kind: 'battery', x: 7.5 * TILE, z: 5.5 * TILE, label: '🔋 [E] Nhặt Pin Đèn Pin (+60%)', table: false },
+
+      // Trong Nhà Đông Bắc (cols 21..27, rows 2..6)
+      { id: 'relic_1', kind: 'relic', idx: 1, x: 24.5 * TILE, z: 4.5 * TILE, label: '✨ [E] Nhặt Cổ Vật #2', table: true },
+      { id: 'loot_6', kind: 'medkit', x: 26.5 * TILE, z: 3.3 * TILE, label: '🌿 [E] Nhặt Thảo Dược Hồi Máu', table: false },
+      { id: 'loot_7', kind: 'flare', x: 22.5 * TILE, z: 5.5 * TILE, label: '🧨 [E] Nhặt Pháo Trấn Tà', table: false },
+
+      // Ngoài Sân Đình
+      { id: 'loot_8', kind: 'battery', x: 10.5 * TILE, z: 12.2 * TILE, label: '🔋 [E] Nhặt Pin Đèn Pin (+60%)', table: false },
+      { id: 'loot_9', kind: 'medkit', x: 19.5 * TILE, z: 12.2 * TILE, label: '🌿 [E] Nhặt Thảo Dược Hồi Máu', table: false },
+
+      // 2 Đỉnh Hương Giữa Sân (row 9, col 13 & col 16)
+      { id: 'brazier_0', kind: 'brazier', idx: 0, x: 13.5 * TILE, z: 9.5 * TILE, label: '🔥 [E] Thắp Sáng Đỉnh Hương Tây', table: false },
+      { id: 'brazier_1', kind: 'brazier', idx: 1, x: 16.5 * TILE, z: 9.5 * TILE, label: '🔥 [E] Thắp Sáng Đỉnh Hương Đông', table: false }
+    ];
+  }
+  let worldObjs = createInteractables();
+
+  let spawnSpots = [], exitSpots = [];
   function parseMapSpots(mapArr) {
-    keySpots = []; spawnSpots = []; exitSpots = [];
+    spawnSpots = []; exitSpots = [];
     for (let r = 0; r < mapArr.length; r++) {
       for (let c = 0; c < mapArr[0].length; c++) {
         const ch = mapArr[r][c];
-        if (ch === 'K') keySpots.push({ x: (c + 0.5) * TILE, z: (r + 0.5) * TILE });
         if (ch === 'P') spawnSpots.push({ x: (c + 0.5) * TILE, z: (r + 0.5) * TILE });
         if (ch === 'E') exitSpots.push({ x: (c + 0.5) * TILE, z: (r + 0.5) * TILE });
-        if (ch === 'A') altarPos = { x: (c + 0.5) * TILE, z: (r + 0.5) * TILE };
       }
     }
   }
@@ -573,20 +675,20 @@
   function isSolidWall(c, r, yHeight = 0) {
     const ch = getTile(c, r);
     if (ch === '#' || ch === 'T' || ch === '~') return true;
-    if (ch === 'B' && yHeight < 0.72) return true; // Rào thấp nhảy qua được!
+    if ((ch === 'B' || ch === 'W') && yHeight < 0.65) return true; // Cửa sổ W & Rào B nhảy qua được!
     return false;
   }
   function isGhostWall(c, r) {
     const ch = getTile(c, r);
-    return ch === '#' || ch === 'T' || ch === '~'; // Ma đi xuyên hoặc trườn qua rào thấp
+    return ch === '#' || ch === 'T' || ch === '~' || ch === 'W'; // Ma phải đi qua cửa D, không trèo cửa sổ W!
   }
   function blocksLight(c, r) {
     const ch = getTile(c, r);
-    return ch === '#' || ch === 'T';
+    return ch === '#' || ch === 'T'; // Cửa D và Cửa sổ W cho đèn pin chiếu xuyên qua!
   }
   function getGroundY(x, z, curY) {
-    const c = Math.floor(x / TILE), r = Math.floor(z / TILE);
-    if (getTile(c, r) === 'B' && curY >= 0.72) return 0.85;
+    const ch = getTile(Math.floor(x / TILE), Math.floor(z / TILE));
+    if ((ch === 'B' || ch === 'W') && curY >= 0.65) return 0.78;
     return 0;
   }
 
@@ -597,13 +699,13 @@
       x: sp.x, y: 0, vy: 0, z: sp.z, prevX: sp.x, prevZ: sp.z,
       yaw: 0, pitch: 0,
       hp: 100, stamina: 100,
-      downed: false, bleedTimer: 22, reviveProgress: 0, invuln: 0,
-      sprinting: false, reviving: false, pingTimer: 0
+      downed: false, bleedTimer: 24, reviveProgress: 0, invuln: 0,
+      sprinting: false, pingTimer: 0
     };
   }
 
   // ==========================================
-  // 4. DỰNG THẾ GIỚI 3D XỊN BẰNG THREE.JS
+  // 4. DỰNG THẾ GIỚI 3D (NHÀ CỔ CÓ MÁI & NỘI THẤT)
   // ==========================================
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -615,24 +717,22 @@
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
-  // Đèn pin 3D + Bàn tay cầm đèn pin ở góc nhìn thứ nhất!
-  const myFlashlight = new THREE.SpotLight(0xfff4d6, 28, 30, Math.PI / 4.6, 0.55, 1.15);
+  const myFlashlight = new THREE.SpotLight(0xfff4d6, 30, 32, Math.PI / 4.5, 0.55, 1.15);
   myFlashlight.position.set(0.26, -0.2, -0.35);
   myFlashlight.target.position.set(0, -0.05, -6);
-  camera.add(myFlashlight);
-  camera.add(myFlashlight.target);
+  camera.add(myFlashlight, myFlashlight.target);
 
-  const selfAura = new THREE.PointLight(0x475569, 1.6, 6, 1.5);
+  const selfAura = new THREE.PointLight(0x475569, 1.7, 6.5, 1.5);
   camera.add(selfAura);
 
-  // Mô hình Cánh Tay & Đèn Pin Cầm Tay (First-person Viewmodel)
+  // Tay cầm đèn pin 3D
   const handGroup = new THREE.Group();
   const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.7 });
   const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.32, 10), sleeveMat);
   sleeve.rotation.x = Math.PI / 2.3; sleeve.position.set(0.04, -0.06, 0.1);
   const skinHand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfde2cf }));
   skinHand.position.set(0, 0.01, -0.05);
-  const torchBody = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 }));
+  const torchBody = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
   torchBody.rotation.x = Math.PI / 2; torchBody.position.set(0, 0.02, -0.11);
   const torchLens = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.03, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
   torchLens.rotation.x = Math.PI / 2; torchLens.position.set(0, 0.02, -0.22);
@@ -646,13 +746,13 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  function makeBrickTex(baseHex, isWood = false) {
+  function makeTex(baseHex, mode = 'brick') {
     const c = document.createElement('canvas'); c.width = 128; c.height = 128;
     const g = c.getContext('2d');
     g.fillStyle = '#' + baseHex.toString(16).padStart(6, '0');
     g.fillRect(0, 0, 128, 128);
-    g.strokeStyle = 'rgba(0,0,0,0.42)'; g.lineWidth = isWood ? 2 : 3;
-    if (isWood) {
+    g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = mode === 'wood' ? 2 : 3;
+    if (mode === 'wood') {
       for (let y = 0; y < 128; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
     } else {
       for (let y = 0; y < 128; y += 32) {
@@ -667,68 +767,57 @@
   }
 
   let worldGroup = null;
-  let itemMeshes = [];
+  let objMeshes = {};
   let partnerMeshGroup = null, partnerFlashlight = null, partnerBeacon = null;
   let ghostMeshGroup = null, ghostLight = null, ghostStunRing = null;
   let exitGateLight = null, exitArchMesh = null, exitBeacon = null;
-  let altarBeacon = null, altarRing = null;
-  let tetherLine = null, fireflyPoints = null;
+  let tetherLine = null, fireflyPoints = null, flareFlash = null;
 
   function makeNameSprite(text, color = '#ffffff') {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
     const g = c.getContext('2d');
-    g.fillStyle = 'rgba(0,0,0,0.58)';
-    g.roundRect(16, 12, 224, 40, 12); g.fill();
-    g.font = 'bold 24px sans-serif'; g.fillStyle = color; g.textAlign = 'center';
-    g.fillText(text, 128, 40);
+    g.fillStyle = 'rgba(0,0,0,0.6)'; g.roundRect(16, 12, 224, 40, 12); g.fill();
+    g.font = 'bold 24px sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.fillText(text, 128, 40);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
     sp.scale.set(1.8, 0.45, 1);
     return sp;
   }
 
   function buildPlayer3D(avatar, name) {
-    const grp = new THREE.Group();
-    const isGirl = avatar === 'girl';
+    const grp = new THREE.Group(), isGirl = avatar === 'girl';
     const body = new THREE.Mesh(
       isGirl ? new THREE.ConeGeometry(0.36, 1.05, 12) : new THREE.CylinderGeometry(0.24, 0.28, 0.9, 12),
       new THREE.MeshStandardMaterial({ color: isGirl ? 0xf472b6 : 0x1d4ed8, roughness: 0.7 })
     );
     body.position.y = 0.72; grp.add(body);
-
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde2cf }));
     head.position.y = 1.42; grp.add(head);
-
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x141218 });
     const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.255, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
     hairTop.position.y = 1.44; grp.add(hairTop);
-
     if (isGirl) {
       const longHair = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.65, 10), hairMat);
       longHair.position.set(0, 1.15, 0.12); grp.add(longHair);
       const pin = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
       pin.position.set(-0.2, 1.54, 0.08); grp.add(pin);
     }
-
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
     const eL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); eL.position.set(-0.08, 1.42, -0.22);
     const eR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); eR.position.set(0.08, 1.42, -0.22);
     grp.add(eL, eR);
 
     const spotlight = new THREE.SpotLight(0xfff1cc, 22, 22, Math.PI / 5, 0.5, 1.2);
-    spotlight.position.set(0.28, 1.0, -0.35);
-    spotlight.target.position.set(0.28, 0.9, -7);
+    spotlight.position.set(0.28, 1.0, -0.35); spotlight.target.position.set(0.28, 0.9, -7);
     grp.add(spotlight, spotlight.target);
 
     const beacon = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.55, 24, 12, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
     );
-    beacon.position.y = 12; beacon.visible = false;
-    grp.add(beacon);
+    beacon.position.y = 12; beacon.visible = false; grp.add(beacon);
 
     const nameSp = makeNameSprite(name, isGirl ? '#fbcfe8' : '#bfdbfe');
     nameSp.position.y = 2.0; grp.add(nameSp);
-
     return { grp, spotlight, beacon };
   }
 
@@ -742,10 +831,8 @@
       new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.9, side: THREE.DoubleSide })
     );
     robe.position.y = 1.1; grp.add(robe);
-
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), new THREE.MeshStandardMaterial({ color: chapterId === 'bendo' ? 0x99f6e4 : 0xf1f5f9 }));
     head.position.y = 2.05; grp.add(head);
-
     const hair = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.95, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0x09090b, side: THREE.DoubleSide }));
     hair.position.set(0, 1.88, 0.04); grp.add(hair);
 
@@ -757,8 +844,7 @@
     const armMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1 });
     const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.72, 6), armMat);
     armL.rotation.x = Math.PI / 2.2; armL.position.set(-0.32, 1.55, -0.35);
-    const armR = armL.clone(); armR.position.x = 0.32;
-    grp.add(armL, armR);
+    const armR = armL.clone(); armR.position.x = 0.32; grp.add(armL, armR);
 
     if (chapterId === 'cayda') {
       const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.04), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
@@ -768,12 +854,9 @@
       talisman.position.set(0, 2.14, -0.26); grp.add(talisman);
     }
 
-    const light = new THREE.PointLight(eyeHex, 4.8, 9.5, 1.6);
-    light.position.y = 1.7; grp.add(light);
-
+    const light = new THREE.PointLight(eyeHex, 4.8, 9.5, 1.6); light.position.y = 1.7; grp.add(light);
     const stunRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
-    stunRing.rotation.x = Math.PI / 2; stunRing.position.y = 2.45; stunRing.visible = false;
-    grp.add(stunRing);
+    stunRing.rotation.x = Math.PI / 2; stunRing.position.y = 2.45; stunRing.visible = false; grp.add(stunRing);
 
     return { grp, light, stunRing };
   }
@@ -782,56 +865,66 @@
     if (worldGroup) scene.remove(worldGroup);
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
+    objMeshes = {};
 
     const chap = CHAPTERS[state.chapterId];
     scene.background = new THREE.Color(chap.skyHex);
-    scene.fog = new THREE.FogExp2(chap.skyHex, 0.082);
+    scene.fog = new THREE.FogExp2(chap.skyHex, 0.075);
 
-    // Áo nhân vật ở góc nhìn thứ nhất đổi màu theo nhân vật bạn chọn!
     const me = isHost ? state.p1 : state.p2;
     sleeveMat.color.setHex(me?.avatar === 'girl' ? 0xf472b6 : 0x1d4ed8);
 
-    worldGroup.add(new THREE.HemisphereLight(0x3b486b, 0x09090b, 0.55));
+    worldGroup.add(new THREE.HemisphereLight(0x475569, 0x09090b, 0.6));
 
-    // Trăng Rằm & Bầu Trời Sao (không bị sương mù che!)
-    const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(3.8, 20, 20),
-      new THREE.MeshBasicMaterial({ color: 0xfef3c7, fog: false })
-    );
-    moon.position.set(45, 34, -22);
-    worldGroup.add(moon);
-
+    // Mặt Trăng & Sao
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(3.8, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef3c7, fog: false }));
+    moon.position.set(45, 34, -24); worldGroup.add(moon);
     const sPos = new Float32Array(260 * 3);
     for (let i = 0; i < 260; i++) {
-      sPos[i * 3] = (Math.random() - 0.2) * 140;
-      sPos[i * 3 + 1] = 22 + Math.random() * 28;
-      sPos[i * 3 + 2] = (Math.random() - 0.2) * 120;
+      sPos[i * 3] = (Math.random() - 0.2) * 140; sPos[i * 3 + 1] = 22 + Math.random() * 28; sPos[i * 3 + 2] = (Math.random() - 0.2) * 120;
     }
-    const sGeo = new THREE.BufferGeometry();
-    sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
     worldGroup.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.28, fog: false })));
 
     const map = chap.map, W = 30 * TILE, H = 22 * TILE;
-    const floorTex = makeBrickTex(chap.floorHex); floorTex.repeat.set(30, 22);
+    const floorTex = makeTex(chap.floorHex); floorTex.repeat.set(30, 22);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2);
-    worldGroup.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); worldGroup.add(floor);
 
-    const wallMat = new THREE.MeshStandardMaterial({ map: makeBrickTex(chap.wallHex), roughness: 0.85 });
-    const wallGeo = new THREE.BoxGeometry(TILE, 3.8, TILE);
-    const hurdleMat = new THREE.MeshStandardMaterial({ map: makeBrickTex(0x5c3a21, true), roughness: 0.9 });
-    const hurdleGeo = new THREE.BoxGeometry(TILE, 0.85, TILE);
+    const wallMat = new THREE.MeshStandardMaterial({ map: makeTex(chap.wallHex), roughness: 0.85 });
+    const woodFloorMat = new THREE.MeshStandardMaterial({ map: makeTex(0x4a2e1b, 'wood'), roughness: 0.85 });
+    const hurdleMat = new THREE.MeshStandardMaterial({ map: makeTex(0x5c3a21, 'wood'), roughness: 0.9 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a1d19, roughness: 0.9 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2313, roughness: 0.95 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x13301a, roughness: 0.9 });
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x0a2e3d, roughness: 0.2, metalness: 0.3 });
+
+    const wallGeo = new THREE.BoxGeometry(TILE, 3.8, TILE);
+    const doorLintelGeo = new THREE.BoxGeometry(TILE, 1.25, TILE);
+    const winSillGeo = new THREE.BoxGeometry(TILE, 0.75, TILE);
+    const hurdleGeo = new THREE.BoxGeometry(TILE, 0.75, TILE);
+    const woodTileGeo = new THREE.PlaneGeometry(TILE, TILE);
 
     for (let r = 0; r < map.length; r++) {
       for (let c = 0; c < map[0].length; c++) {
         const ch = map[r][c], wx = (c + 0.5) * TILE, wz = (r + 0.5) * TILE;
         if (ch === '#') {
           const w = new THREE.Mesh(wallGeo, wallMat); w.position.set(wx, 1.9, wz); worldGroup.add(w);
+        } else if (ch === 'D') {
+          // Cửa ra vào: có đà tường trên đầu (2.55..3.8m) và đèn lồng đỏ
+          const top = new THREE.Mesh(doorLintelGeo, wallMat); top.position.set(wx, 3.175, wz); worldGroup.add(top);
+          const wf = new THREE.Mesh(woodTileGeo, woodFloorMat); wf.rotation.x = -Math.PI / 2; wf.position.set(wx, 0.02, wz); worldGroup.add(wf);
+          const lan = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff6b35 }));
+          lan.position.set(wx, 2.38, wz); worldGroup.add(lan);
+        } else if (ch === 'W') {
+          // Cửa sổ nhảy qua được: bệ dưới 0..0.75m, lỗ nhìn xuyên, đà trên 2.55..3.8m!
+          const sill = new THREE.Mesh(winSillGeo, hurdleMat); sill.position.set(wx, 0.375, wz); worldGroup.add(sill);
+          const top = new THREE.Mesh(doorLintelGeo, wallMat); top.position.set(wx, 3.175, wz); worldGroup.add(top);
+        } else if (ch === 'I') {
+          // Sàn gỗ trong nhà + Trần nhà
+          const wf = new THREE.Mesh(woodTileGeo, woodFloorMat); wf.rotation.x = -Math.PI / 2; wf.position.set(wx, 0.02, wz); worldGroup.add(wf);
         } else if (ch === 'B') {
-          const h = new THREE.Mesh(hurdleGeo, hurdleMat); h.position.set(wx, 0.425, wz); worldGroup.add(h);
+          const h = new THREE.Mesh(hurdleGeo, hurdleMat); h.position.set(wx, 0.375, wz); worldGroup.add(h);
         } else if (ch === 'T') {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.8, 8), trunkMat); trunk.position.set(wx, 1.4, wz);
           const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 1), leafMat); canopy.position.set(wx, 3.3, wz);
@@ -842,68 +935,105 @@
           }
         } else if (ch === '~') {
           const wat = new THREE.Mesh(new THREE.BoxGeometry(TILE, 0.2, TILE), waterMat); wat.position.set(wx, 0.05, wz); worldGroup.add(wat);
+        } else if (ch === 'A') {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(TILE, 0.35, TILE), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+          base.position.set(wx, 0.175, wz); worldGroup.add(base);
         }
       }
     }
 
-    // Tế Đàn Cổ Giữa Bản Đồ (A)
-    const altarBase = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 }));
-    altarBase.position.set(altarPos.x, 0.22, altarPos.z);
-    altarRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.06, 8, 24), new THREE.MeshBasicMaterial({ color: 0x64748b }));
-    altarRing.rotation.x = Math.PI / 2; altarRing.position.set(altarPos.x, 0.5, altarPos.z);
-    altarBeacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.9, 26, 12, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
-    );
-    altarBeacon.position.set(altarPos.x, 13, altarPos.z); altarBeacon.visible = false;
-    worldGroup.add(altarBase, altarRing, altarBeacon);
+    // Dựng Mái Ngói 3D che lên 4 Ngôi Nhà
+    HOUSE_RECTS.forEach(hr => {
+      const cx = ((hr.c1 + hr.c2 + 1) / 2) * TILE;
+      const cz = ((hr.r1 + hr.r2 + 1) / 2) * TILE;
+      const rw = (hr.c2 - hr.c1 + 1) * TILE + 1.2;
+      const rd = (hr.r2 - hr.r1 + 1) * TILE + 1.2;
+      // Trần gỗ phẳng bên trong
+      const ceil = new THREE.Mesh(new THREE.BoxGeometry(rw - 1.2, 0.2, rd - 1.2), woodFloorMat);
+      ceil.position.set(cx, 3.85, cz); worldGroup.add(ceil);
+      // Mái ngói chóp nhọn bên trên
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(rw, rd) * 0.72, 2.4, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(rw / Math.max(rw, rd), 1, rd / Math.max(rw, rd));
+      roof.position.set(cx, 5.1, cz); worldGroup.add(roof);
+    });
 
-    // Cổng Làng / Cổng Miếu phía Bắc + Đèn Lồng Đỏ
+    // Dựng các Vật Phẩm, Bàn Gỗ, Rương Khóa & 2 Đỉnh Hương trong thế giới 3D
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
+    worldObjs.forEach(o => {
+      const grp = new THREE.Group();
+      grp.position.set(o.x, 0, o.z);
+
+      if (o.table) {
+        const tbl = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 0.95), tableMat);
+        tbl.position.y = 0.375; grp.add(tbl);
+      }
+
+      if (o.kind === 'chest') {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.75), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 }));
+        box.position.y = 0.375;
+        const lock = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.25, 0.1), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        lock.position.set(0, 0.45, 0.4);
+        grp.add(box, lock);
+        objMeshes[o.id] = { grp, core: lock };
+      } else if (o.kind === 'brazier') {
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.32, 0.95, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 }));
+        bowl.position.y = 0.475;
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.85, 8), new THREE.MeshBasicMaterial({ color: 0xff6b00 }));
+        flame.position.y = 1.25; flame.visible = false;
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.45, 22, 10, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
+        );
+        beam.position.y = 11; beam.visible = false;
+        grp.add(bowl, flame, beam);
+        objMeshes[o.id] = { grp, flame, beam };
+      } else {
+        const colorMap = { ironKey: 0xfbbf24, relic: 0xf472b6, battery: 0x38bdf8, medkit: 0x4ade80, flare: 0xf97316 };
+        const col = colorMap[o.kind] || 0xfef08a;
+        const itemY = o.table ? 1.08 : 0.72;
+        const core = new THREE.Mesh(
+          o.kind === 'battery' ? new THREE.CylinderGeometry(0.14, 0.14, 0.36, 10) : new THREE.OctahedronGeometry(0.26, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.2 })
+        );
+        core.position.y = itemY;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 20), new THREE.MeshBasicMaterial({ color: col }));
+        ring.rotation.x = Math.PI / 2; ring.position.y = itemY - 0.15;
+        grp.add(core, ring);
+        objMeshes[o.id] = { grp, core };
+      }
+      worldGroup.add(grp);
+    });
+
+    // Cổng Thoát phía Bắc
     if (exitSpots.length > 0) {
       const ex = (exitSpots[0].x + exitSpots[exitSpots.length - 1].x) / 2, ez = exitSpots[0].z;
       const archMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.7 });
       const pL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.2, 0.42), archMat); pL.position.set(ex - 2.3, 2.1, ez);
       const pR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.2, 0.42), archMat); pR.position.set(ex + 2.3, 2.1, ez);
       const beam = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.5, 0.65), archMat); beam.position.set(ex, 4.0, ez);
-
-      // 2 Đèn lồng đỏ treo cổng
-      const lGeo = new THREE.SphereGeometry(0.22, 10, 10), lMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
-      const lanL = new THREE.Mesh(lGeo, lMat); lanL.position.set(ex - 2.3, 3.4, ez + 0.45);
-      const lanR = new THREE.Mesh(lGeo, lMat); lanR.position.set(ex + 2.3, 3.4, ez + 0.45);
-
       exitArchMesh = new THREE.Mesh(new THREE.BoxGeometry(4.1, 3.6, 0.16), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.3 }));
       exitArchMesh.position.set(ex, 1.8, ez);
       exitGateLight = new THREE.PointLight(0xef4444, 6, 15, 1.5); exitGateLight.position.set(ex, 3.0, ez + 1);
       exitBeacon = new THREE.Mesh(
         new THREE.CylinderGeometry(0.3, 1.0, 26, 12, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
       );
       exitBeacon.position.set(ex, 13, ez); exitBeacon.visible = false;
-      worldGroup.add(pL, pR, beam, lanL, lanR, exitArchMesh, exitGateLight, exitBeacon);
+      worldGroup.add(pL, pR, beam, exitArchMesh, exitGateLight, exitBeacon);
     }
 
-    // 4 Mảnh Ký Ức 3D phát sáng vàng
-    itemMeshes = state.keys.map(k => {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.34, 0),
-        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 1.5 })
-      );
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-      ring.rotation.x = Math.PI / 2;
-      g.add(core, ring); g.position.set(k.x, 1.1, k.z);
-      worldGroup.add(g);
-      return g;
-    });
-
-    // Đom đóm
+    // Đom đóm & Tia pháo sáng
     const fCount = 95, fPos = new Float32Array(fCount * 3);
     for (let i = 0; i < fCount; i++) {
-      fPos[i * 3] = Math.random() * W; fPos[i * 3 + 1] = 0.6 + Math.random() * 2.6; fPos[i * 3 + 2] = Math.random() * H;
+      fPos[i * 3] = Math.random() * W; fPos[i * 3 + 1] = 0.6 + Math.random() * 2.5; fPos[i * 3 + 2] = Math.random() * H;
     }
     const fGeo = new THREE.BufferGeometry(); fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
     fireflyPoints = new THREE.Points(fGeo, new THREE.PointsMaterial({ color: 0xfde047, size: 0.15, transparent: true, opacity: 0.85 }));
     worldGroup.add(fireflyPoints);
+
+    flareFlash = new THREE.PointLight(0xfef08a, 0, 22, 1.2);
+    worldGroup.add(flareFlash);
 
     const tGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     tetherLine = new THREE.Line(tGeo, new THREE.LineBasicMaterial({ color: 0xf472b6 }));
@@ -921,14 +1051,22 @@
     worldGroup.add(ghostMeshGroup);
   }
 
-  function initWorld(chapterId, presetKeys = null) {
+  function initWorld(chapterId) {
     state.chapterId = chapterId || chapterSelect.value;
     const chap = CHAPTERS[state.chapterId];
     parseMapSpots(chap.map);
+    worldObjs = createInteractables();
 
-    // Chọn 4 mảnh ký ức rõ ràng
-    state.keys = presetKeys || [...keySpots].sort(() => Math.random() - 0.5).slice(0, 4).map((k, idx) => ({ id: idx, x: k.x, z: k.z, taken: false }));
-    state.collected = 0; state.stage = 1; state.gateOpen = false; state.phase = 'playing';
+    state.stage = 1;
+    state.ironKeyTaken = false;
+    state.chestOpened = false;
+    state.relics = [false, false, false];
+    state.braziers = [false, false];
+    state.lootTaken = [];
+    state.gateOpen = false;
+    state.phase = 'playing';
+
+    myInv.medkits = 0; myInv.flares = 1; myInv.battery = 100;
 
     const myName = document.getElementById('playerName').value.trim() || 'Minh';
     state.p1 = createPlayer('p1', isHost ? myName : (state.p1?.name || 'Minh'), isHost ? selectedAvatar : (state.p1?.avatar || 'boy'), 0);
@@ -953,8 +1091,7 @@
     document.getElementById('storyIntroScreen').style.display = 'flex';
   }
   document.getElementById('btnStartAdventure').onclick = () => {
-    sfx.init();
-    introDismissed = true;
+    sfx.init(); introDismissed = true;
     document.getElementById('storyIntroScreen').style.display = 'none';
     if (!isTouchDevice) renderer.domElement.requestPointerLock?.();
   };
@@ -968,12 +1105,11 @@
   const lockHint = document.getElementById('lockHint'), crosshair = document.getElementById('crosshair');
 
   function setStatus(msg, color = '#cbd5e1') { statusEl.textContent = msg; statusEl.style.color = color; }
-
   const urlRoom = new URLSearchParams(window.location.search).get('room');
   if (urlRoom) {
     document.querySelector('[data-avatar="girl"]').click();
     document.getElementById('chapterGroup').style.display = 'none';
-    storyPreview.textContent = "Bạn được mời phiêu lưu 3D cùng người yêu! Chọn nhân vật rồi bấm nút đỏ để vào nhé ❤️";
+    storyPreview.textContent = "Bạn được mời phiêu lưu vào nhà cổ 3D cùng người yêu! Chọn nhân vật rồi bấm nút đỏ nhé ❤️";
     document.getElementById('joinSection').style.display = 'block';
     document.getElementById('joinCodeInput').value = urlRoom.toUpperCase();
     document.getElementById('btnJoinConfirm').textContent = `Vào Phòng ${urlRoom.toUpperCase()} Với Người Yêu`;
@@ -1000,7 +1136,7 @@
   document.getElementById('btnCopyLink').onclick = () => {
     const inviteUrl = `${location.origin}${location.pathname}?room=${currentRoomCode}`;
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(inviteUrl).then(() => setStatus('Đã copy link mời! Gửi qua Zalo/Messenger cho ny nhé ❤️', '#4ade80'))
+      navigator.clipboard.writeText(inviteUrl).then(() => setStatus('Đã copy link mời! Gửi cho ny ngay nhé ❤️', '#4ade80'))
         .catch(() => prompt('Copy link này gửi người yêu:', inviteUrl));
     } else prompt('Copy link này gửi người yêu:', inviteUrl);
   };
@@ -1017,7 +1153,6 @@
     peer.on('open', () => { conn = peer.connect(APP_PREFIX + code, { reliable: true }); setupConnection(); });
     peer.on('error', () => setStatus('Không tìm thấy phòng! Kiểm tra lại mã nhé.', '#f87171'));
   };
-
   document.getElementById('btnSolo').onclick = () => { sfx.init(); isHost = true; isSolo = true; initWorld(chapterSelect.value); startGame(); };
 
   function setupConnection() {
@@ -1026,34 +1161,43 @@
       if (isHost) {
         initWorld(chapterSelect.value);
         state.p1.name = myName; state.p1.avatar = selectedAvatar;
-        conn.send({ type: 'start', chapterId: state.chapterId, hostName: myName, hostAvatar: selectedAvatar, keys: state.keys });
+        conn.send({ type: 'start', chapterId: state.chapterId, hostName: myName, hostAvatar: selectedAvatar });
         startGame();
       } else conn.send({ type: 'hello', name: myName, avatar: selectedAvatar });
     });
 
     conn.on('data', (data) => {
       if (data.type === 'start' && !isHost) {
-        initWorld(data.chapterId, data.keys);
+        initWorld(data.chapterId);
         state.p1.name = data.hostName; state.p1.avatar = data.hostAvatar;
         state.p2.name = document.getElementById('playerName').value.trim() || 'Lan';
         state.p2.avatar = selectedAvatar;
         buildWorld3D(); startGame();
       } else if (data.type === 'hello' && isHost) {
         if (state.p2) { state.p2.name = data.name; state.p2.avatar = data.avatar; buildWorld3D(); }
-        addChat('Hệ thống', `${data.name} đã cùng bạn bước vào cốt truyện 3D!`, '#4ade80');
+        addChat('Hệ thống', `${data.name} đã bước vào ngôi làng!`, '#4ade80');
       } else if (data.type === 'clientUpdate' && isHost && state.p2) {
         state.p2.x = data.x; state.p2.y = data.y; state.p2.z = data.z; state.p2.yaw = data.yaw;
         state.p2.sprinting = data.sprinting; state.p2.reviving = data.reviving;
         if (data.ping) triggerPing(state.p2);
+      } else if (data.type === 'interact' && isHost) {
+        handleInteraction(state.p2, data.objId);
+      } else if (data.type === 'useMedkit' && isHost && state.p2 && !state.p2.downed) {
+        state.p2.hp = Math.min(100, state.p2.hp + 45);
+      } else if (data.type === 'useFlare' && isHost && state.p2) {
+        detonateFlare(state.p2);
+      } else if (data.type === 'lootConfirm' && !isHost) {
+        applyLootReward(data.reward);
       } else if (data.type === 'state' && !isHost) applyHostState(data.payload);
       else if (data.type === 'chat') { addChat(data.sender, data.msg, '#f472b6'); sfx.call(); }
       else if (data.type === 'sfx' && !isHost) {
         if (sfx[data.name]) sfx[data.name]();
         if (data.name === 'hit') screenShake = 0.35;
-        if (data.loreTitle) showLore(data.loreTitle, data.loreText, 7000);
+        if (data.loreTitle) showLore(data.loreTitle, data.loreText, 7500);
+        if (data.flarePos) { flareFlash.position.set(data.flarePos.x, 1.5, data.flarePos.z); flareFlash.intensity = 45; }
       } else if (data.type === 'restart' && !isHost) {
         endScreen.style.display = 'none';
-        initWorld(data.chapterId, data.keys);
+        initWorld(data.chapterId);
         state.p1.name = data.hostName; state.p1.avatar = data.hostAvatar;
         buildWorld3D();
       }
@@ -1076,7 +1220,7 @@
     state.p1.name = p1N; state.p1.avatar = p1A;
     if (state.p2) { state.p2.name = p2N; state.p2.avatar = p2A; }
     buildWorld3D();
-    if (conn?.open) conn.send({ type: 'restart', chapterId: chapId, keys: state.keys, hostName: p1N, hostAvatar: p1A });
+    if (conn?.open) conn.send({ type: 'restart', chapterId: chapId, hostName: p1N, hostAvatar: p1A });
   }
 
   document.getElementById('btnRestart').onclick = () => {
@@ -1090,20 +1234,148 @@
   };
 
   // ==========================================
-  // 6. CHAT & LORE
+  // 6. TƯƠNG TÁC [E] LỤM ĐỒ, RƯƠNG, ĐỈNH HƯƠNG & KHO ĐỒ
+  // ==========================================
+  function isObjAvailable(o) {
+    if (o.kind === 'ironKey') return !state.ironKeyTaken;
+    if (o.kind === 'chest') return !state.chestOpened;
+    if (o.kind === 'relic') return !state.relics[o.idx];
+    if (o.kind === 'brazier') return !state.braziers[o.idx] && state.stage === 2;
+    return !state.lootTaken.includes(o.id);
+  }
+
+  function findNearestObj(p) {
+    if (!p || p.downed) return null;
+    let best = null, bestD = 2.6;
+    for (const o of worldObjs) {
+      if (!isObjAvailable(o)) continue;
+      const d = Math.hypot(p.x - o.x, p.z - o.z);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    return best;
+  }
+
+  function applyLootReward(reward) {
+    sfx.pickup();
+    if (reward === 'battery') { myInv.battery = Math.min(100, myInv.battery + 60); showLore('Lụm Đồ', 'Đã nạp thêm +60% Pin Đèn Pin!', 2500); }
+    else if (reward === 'medkit') { myInv.medkits++; showLore('Lụm Đồ', 'Nhặt được Thảo Dược Hồi Máu! Bấm phím [1] để dùng.', 3000); }
+    else if (reward === 'flare') { myInv.flares++; showLore('Lụm Đồ', 'Nhặt được Pháo Trấn Tà! Bấm phím [2] để làm choáng ma.', 3000); }
+  }
+
+  function handleInteraction(player, objId) {
+    const o = worldObjs.find(x => x.id === objId);
+    if (!o || !player || player.downed || !isObjAvailable(o)) return;
+    if (Math.hypot(player.x - o.x, player.z - o.z) > 3.4) return;
+    const chap = CHAPTERS[state.chapterId];
+
+    if (o.kind === 'ironKey') {
+      state.ironKeyTaken = true;
+      sfx.pickup();
+      const l = chap.lore.ironKey;
+      showLore(l.speaker, l.text, 7000);
+      broadcastSfx('pickup', l.speaker, l.text);
+    } else if (o.kind === 'chest') {
+      if (!state.ironKeyTaken) {
+        sfx.hit();
+        const l = chap.lore.needKey;
+        if (player === state.p1) showLore(l.speaker, l.text, 5500);
+        else broadcastSfx('hit', l.speaker, l.text);
+        return;
+      }
+      state.chestOpened = true;
+      state.relics[2] = true;
+      sfx.pickup();
+      const l = chap.lore.chest;
+      showLore(l.speaker, l.text, 7500);
+      broadcastSfx('pickup', l.speaker, l.text);
+      checkAllRelics();
+    } else if (o.kind === 'relic') {
+      state.relics[o.idx] = true;
+      sfx.pickup();
+      const l = o.idx === 0 ? chap.lore.relic0 : chap.lore.relic1;
+      showLore(l.speaker, l.text, 7500);
+      broadcastSfx('pickup', l.speaker, l.text);
+      checkAllRelics();
+    } else if (o.kind === 'brazier') {
+      state.braziers[o.idx] = true;
+      sfx.fire();
+      broadcastSfx('fire');
+      if (state.braziers[0] && state.braziers[1]) {
+        state.stage = 3; state.gateOpen = true;
+        sfx.seal();
+        showLore('PHONG ẤN ĐÃ VỠ!', chap.lore.sealBreak, 7500);
+        broadcastSfx('seal', 'PHONG ẤN ĐÃ VỠ!', chap.lore.sealBreak);
+      } else {
+        showLore('Đã Thắp 1/2 Đỉnh Hương', 'Chạy sang thắp nốt Đỉnh Hương còn lại bên cạnh!', 4000);
+        broadcastSfx('fire', 'Đã Thắp 1/2 Đỉnh Hương', 'Mau thắp nốt Đỉnh Hương còn lại!');
+      }
+    } else {
+      // Supply loot (battery, medkit, flare)
+      state.lootTaken.push(o.id);
+      if (player === state.p1) applyLootReward(o.kind);
+      else if (conn?.open) conn.send({ type: 'lootConfirm', reward: o.kind });
+    }
+  }
+
+  function checkAllRelics() {
+    if (state.relics.every(Boolean) && state.stage === 1) {
+      state.stage = 2;
+      const l = CHAPTERS[state.chapterId].lore.allRelics;
+      setTimeout(() => {
+        showLore(l.speaker, l.text, 7000);
+        broadcastSfx('pickup', l.speaker, l.text);
+      }, 2800);
+    }
+  }
+
+  function useMedkit() {
+    const me = isHost ? state.p1 : state.p2;
+    if (!me || me.downed || myInv.medkits <= 0 || me.hp >= 99) return;
+    myInv.medkits--;
+    sfx.pickup();
+    if (isHost) me.hp = Math.min(100, me.hp + 45);
+    else { me.hp = Math.min(100, me.hp + 45); if (conn?.open) conn.send({ type: 'useMedkit' }); }
+    showLore('Hồi Phục', 'Bạn đã dùng Thảo Dược hồi +45% máu!', 2400);
+  }
+
+  function detonateFlare(thrower) {
+    sfx.stun();
+    flareFlash.position.set(thrower.x, 1.5, thrower.z);
+    flareFlash.intensity = 45;
+    broadcastSfx('stun', null, null);
+    if (conn?.open) conn.send({ type: 'sfx', name: 'stun', flarePos: { x: thrower.x, z: thrower.z } });
+    const m = state.monster;
+    if (m && Math.hypot(m.x - thrower.x, m.z - thrower.z) < 12) {
+      m.state = 'STUNNED'; m.stunTimer = 4.5;
+      showLore('Pháo Trấn Tà Trúng Đích!', `${CHAPTERS[state.chapterId].ghostName} bị choáng 4.5 giây!`, 3500);
+      broadcastSfx('stun', 'Pháo Trấn Tà Trúng Đích!', 'Con ma bị choáng 4.5 giây, chạy ngay!');
+    }
+  }
+
+  function useFlare() {
+    const me = isHost ? state.p1 : state.p2;
+    if (!me || me.downed || myInv.flares <= 0) return;
+    myInv.flares--;
+    if (isHost) detonateFlare(me);
+    else if (conn?.open) conn.send({ type: 'useFlare' });
+  }
+
+  document.getElementById('slotMed').onclick = useMedkit;
+  document.getElementById('slotFlare').onclick = useFlare;
+
+  // ==========================================
+  // 7. CHAT, HỘP THOẠI & ĐIỀU KHIỂN
   // ==========================================
   const chatInput = document.getElementById('chatInput');
   function sendChat(msg) {
     if (!msg.trim()) return;
-    const me = isHost ? state.p1 : state.p2;
-    const sender = me ? me.name : 'Bạn';
+    const me = isHost ? state.p1 : state.p2, sender = me ? me.name : 'Bạn';
     addChat(sender, msg, '#60a5fa');
     if (conn?.open) conn.send({ type: 'chat', sender, msg });
   }
   function addChat(sender, msg, color) {
     const log = document.getElementById('chatLog'), div = document.createElement('div');
-    div.className = 'chat-msg';
-    div.innerHTML = `<b style="color:${color}">${escapeHtml(sender)}:</b> ${escapeHtml(msg)}`;
+    div.className = 'chat-msg'; div.innerHTML = `<b style="color:${color}">${escapeHtml(sender)}:</b> ${escapeHtml(msg)}`;
     log.appendChild(div); log.scrollTop = log.scrollHeight;
     while (log.children.length > 20) log.removeChild(log.firstChild);
   }
@@ -1116,17 +1388,25 @@
 
   let loreTimer = null;
   function showLore(title, text, dur = 6500) {
+    if (!title || !text) return;
     document.getElementById('loreTitle').textContent = title;
     document.getElementById('loreText').textContent = text;
     const box = document.getElementById('loreBox'); box.style.opacity = '1';
     clearTimeout(loreTimer); loreTimer = setTimeout(() => box.style.opacity = '0', dur);
   }
 
-  // ==========================================
-  // 7. ĐIỀU KHIỂN 3D (WASD + SPACE NHẢY + F GỌI NY)
-  // ==========================================
   const input = { up: false, down: false, left: false, right: false, shift: false, revive: false, jump: false, joyX: 0, joyY: 0 };
   let pendingPing = false;
+
+  function triggerInteract() {
+    const me = isHost ? state.p1 : state.p2;
+    if (!me || state.phase !== 'playing' || !introDismissed) return;
+    const nearest = findNearestObj(me);
+    if (nearest) {
+      if (isHost) handleInteraction(me, nearest.id);
+      else if (conn?.open) conn.send({ type: 'interact', objId: nearest.id });
+    }
+  }
 
   renderer.domElement.addEventListener('click', () => {
     if (state.phase === 'playing' && introDismissed && !isTouchDevice && document.activeElement !== chatInput) {
@@ -1155,7 +1435,9 @@
     if (k === 'a' || e.key === 'ArrowLeft') input.left = true;
     if (k === 'd' || e.key === 'ArrowRight') input.right = true;
     if (e.key === 'Shift') input.shift = true;
-    if (k === 'e') input.revive = true;
+    if (k === 'e') { input.revive = true; if (!e.repeat) triggerInteract(); }
+    if (k === '1' && !e.repeat) useMedkit();
+    if (k === '2' && !e.repeat) useFlare();
     if (e.code === 'Space' && state.phase === 'playing') { e.preventDefault(); input.jump = true; }
     if (k === 'f' && !e.repeat && state.phase === 'playing') pendingPing = true;
     if (e.key === 'Enter' && state.phase === 'playing') { document.exitPointerLock?.(); chatInput.focus(); }
@@ -1190,16 +1472,16 @@
   }, { passive: false });
   window.addEventListener('touchend', (e) => {
     for (const t of e.changedTouches) {
-      if (t.identifier === joyId) { joyId = null; input.joyX = 0; input.joyY = 0; joyStick.style.left = '31px'; joyStick.style.top = '31px'; }
+      if (t.identifier === joyId) { joyId = null; input.joyX = 0; input.joyY = 0; joyStick.style.left = '30px'; joyStick.style.top = '30px'; }
       if (t.identifier === lookId) lookId = null;
     }
   });
   function updateJoy(touch) {
     const r = joyBase.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let dx = touch.clientX - cx, dy = touch.clientY - cy;
-    const dist = Math.hypot(dx, dy), maxR = 36;
+    const dist = Math.hypot(dx, dy), maxR = 35;
     if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-    joyStick.style.left = (31 + dx) + 'px'; joyStick.style.top = (31 + dy) + 'px';
+    joyStick.style.left = (30 + dx) + 'px'; joyStick.style.top = (30 + dy) + 'px';
     input.joyX = dx / maxR; input.joyY = dy / maxR;
   }
   const bindMobBtn = (id, onDown, onUp) => {
@@ -1208,12 +1490,12 @@
     el.addEventListener('touchend', (e) => { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); });
   };
   bindMobBtn('mobJump', () => input.jump = true, () => input.jump = false);
+  bindMobBtn('mobUse', () => { input.revive = true; triggerInteract(); }, () => input.revive = false);
   bindMobBtn('mobSprint', () => input.shift = true, () => input.shift = false);
-  bindMobBtn('mobRevive', () => input.revive = true, () => input.revive = false);
   bindMobBtn('mobCall', () => { pendingPing = true; });
 
   // ==========================================
-  // 8. VẬT LÝ NHẢY, AI MA & LOGIC CỐT TRUYỆN
+  // 8. VẬT LÝ & AI CON MA
   // ==========================================
   function collidesWall(x, z, yHeight, r = 0.62) {
     const minC = Math.floor((x - r) / TILE), maxC = Math.floor((x + r) / TILE);
@@ -1278,14 +1560,12 @@
     if (pendingPing) { pendingPing = false; triggerPing(p); p._sendPing = true; }
     if (p.downed) return;
 
-    // Vật lý Nhảy (Gravity + Ground check)
+    // Pin đèn pin giảm chậm (tối thiểu giữ 22% để không bị mù hoàn toàn)
+    myInv.battery = Math.max(22, myInv.battery - 0.75 * dt);
+
     const groundY = getGroundY(p.x, p.z, p.y);
-    if (input.jump && p.y <= groundY + 0.04) {
-      p.vy = 7.5;
-      sfx.jump();
-    }
-    p.vy -= 21.0 * dt;
-    p.y += p.vy * dt;
+    if (input.jump && p.y <= groundY + 0.04) { p.vy = 7.5; sfx.jump(); }
+    p.vy -= 21.0 * dt; p.y += p.vy * dt;
     const newGround = getGroundY(p.x, p.z, p.y);
     if (p.y <= newGround) { p.y = newGround; p.vy = 0; }
 
@@ -1311,39 +1591,6 @@
     const players = [state.p1, state.p2].filter(Boolean);
     const m = state.monster;
 
-    // Nhiệm vụ 1: Tìm 4 Mảnh Ký Ức
-    if (state.stage === 1) {
-      for (const k of state.keys) {
-        if (k.taken) continue;
-        for (const p of players) {
-          if (!p.downed && Math.hypot(p.x - k.x, p.z - k.z) < 1.9) {
-            k.taken = true;
-            const idx = Math.min(3, state.collected);
-            state.collected++;
-            sfx.pickup();
-            const entry = chap.lore[idx];
-            showLore(`${chap.itemIcon} ${entry.speaker}`, entry.text, 7500);
-            broadcastSfx('pickup', `${chap.itemIcon} ${entry.speaker}`, entry.text);
-            if (state.collected >= 4) {
-              state.stage = 2;
-            }
-            break;
-          }
-        }
-      }
-    }
-
-    // Nhiệm vụ 2: Chạy về Tế Đàn Giữa Bản Đồ để phá phong ấn
-    if (state.stage === 2) {
-      if (players.some(p => !p.downed && Math.hypot(p.x - altarPos.x, p.z - altarPos.z) < 2.2)) {
-        state.stage = 3;
-        state.gateOpen = true;
-        sfx.seal();
-        showLore('PHÁ PHONG ẤN!', chap.sealMsg, 7000);
-        broadcastSfx('seal', 'PHÁ PHONG ẤN!', chap.sealMsg);
-      }
-    }
-
     if (state.p1 && state.p2) {
       const distP = Math.hypot(state.p1.x - state.p2.x, state.p1.z - state.p2.z);
       if (!state.p1.downed && !state.p2.downed && distP < 4.5) {
@@ -1356,7 +1603,7 @@
           if (!helper.downed && helper.reviving && distP < 2.8) {
             downP.reviveProgress += dt / 1.8;
             if (downP.reviveProgress >= 1) {
-              downP.downed = false; downP.hp = 55; downP.bleedTimer = 22; downP.reviveProgress = 0;
+              downP.downed = false; downP.hp = 55; downP.bleedTimer = 24; downP.reviveProgress = 0;
               sfx.pickup();
               showLore('Cứu Sống', `${helper.name} đã kéo ${downP.name} đứng dậy!`, 3500);
               broadcastSfx('pickup', 'Cứu Sống', `${helper.name} đã cứu ${downP.name}!`);
@@ -1405,8 +1652,9 @@
       else {
         m.state = 'PATROL';
         if (Math.hypot(m.x - m.targetX, m.z - m.targetZ) < 1.8 || m.path.length === 0) {
-          const rk = keySpots[Math.floor(Math.random() * keySpots.length)];
-          m.targetX = rk.x; m.targetZ = rk.z;
+          const pts = [ {x: 14.5*TILE, z: 9.5*TILE}, {x: 5.5*TILE, z: 15.5*TILE}, {x: 24.5*TILE, z: 15.5*TILE}, {x: 5.5*TILE, z: 4.5*TILE}, {x: 24.5*TILE, z: 4.5*TILE} ];
+          const rp = pts[Math.floor(Math.random() * pts.length)];
+          m.targetX = rp.x; m.targetZ = rp.z;
         }
       }
 
@@ -1417,12 +1665,12 @@
       }
       let mx = m.targetX, mz = m.targetZ;
       if (m.path.length > 0) {
-        mx = m.path[0].x; mz = m.path[0].z;
+        mx = m.path[0].x; mz = m.path[0].y ?? m.path[0].z;
         if (Math.hypot(mx - m.x, mz - m.z) < 1.1) m.path.shift();
       }
       const ang = Math.atan2(mz - m.z, mx - m.x);
       let spd = m.state === 'CHASE' ? (state.stage === 3 ? chap.ghostSpeed + 0.7 : chap.ghostSpeed) : 2.9;
-      if (getTile(Math.floor(m.x / TILE), Math.floor(m.z / TILE)) === 'B') spd *= 0.55; // Ma đi qua rào bị chậm lại!
+      if (getTile(Math.floor(m.x / TILE), Math.floor(m.z / TILE)) === 'B') spd *= 0.55;
       if (lightsOnMonster > 0) spd *= 0.65;
       m.x += Math.cos(ang) * spd * dt; m.z += Math.sin(ang) * spd * dt;
 
@@ -1433,7 +1681,7 @@
           if (p === state.p1) screenShake = 0.35;
           sfx.hit(); broadcastSfx('hit');
           if (p.hp <= 0) {
-            p.hp = 0; p.downed = true; p.bleedTimer = 22;
+            p.hp = 0; p.downed = true; p.bleedTimer = 24;
             showLore('Nguy Hiểm!', `${p.name} đã ngã gục! Mau chạy lại giữ E cứu!`, 4000);
             broadcastSfx('hit', 'Nguy Hiểm!', `${p.name} đã ngã gục! Mau lại cứu!`);
           }
@@ -1460,16 +1708,15 @@
   function applyHostState(pay) {
     const prev = state.phase;
     state.phase = pay.phase; state.stage = pay.stage;
-    state.collected = pay.collected; state.gateOpen = pay.gateOpen;
-    state.keys.forEach((k, i) => { if (pay.keys[i] !== undefined) k.taken = pay.keys[i]; });
+    state.ironKeyTaken = pay.ironKeyTaken; state.chestOpened = pay.chestOpened;
+    state.relics = pay.relics; state.braziers = pay.braziers;
+    state.lootTaken = pay.lootTaken; state.gateOpen = pay.gateOpen;
+
     if (state.p1 && pay.p1) {
       state.p1.name = pay.p1.name;
-      state.p1.x += (pay.p1.x - state.p1.x) * 0.45;
-      state.p1.y += (pay.p1.y - state.p1.y) * 0.45;
-      state.p1.z += (pay.p1.z - state.p1.z) * 0.45;
-      state.p1.yaw = pay.p1.yaw; state.p1.hp = pay.p1.hp;
-      state.p1.downed = pay.p1.downed; state.p1.bleedTimer = pay.p1.bleedTimer;
-      state.p1.reviveProgress = pay.p1.reviveProgress;
+      state.p1.x += (pay.p1.x - state.p1.x) * 0.45; state.p1.y += (pay.p1.y - state.p1.y) * 0.45; state.p1.z += (pay.p1.z - state.p1.z) * 0.45;
+      state.p1.yaw = pay.p1.yaw; state.p1.hp = pay.p1.hp; state.p1.downed = pay.p1.downed;
+      state.p1.bleedTimer = pay.p1.bleedTimer; state.p1.reviveProgress = pay.p1.reviveProgress;
       if (pay.p1.pingTimer > 2.95 && state.p1.pingTimer <= 0) triggerPing(state.p1);
       state.p1.pingTimer = pay.p1.pingTimer;
     }
@@ -1499,7 +1746,7 @@
   }
 
   // ==========================================
-  // 9. RENDER 3D & HUD NHIỆM VỤ CỐT TRUYỆN
+  // 9. RENDER 3D & HUD
   // ==========================================
   function renderScene3D(tNow) {
     const me = isHost ? state.p1 : state.p2;
@@ -1510,7 +1757,7 @@
     const moving = Math.hypot(me.x - me.prevX, me.z - me.prevZ) > 0.015;
     me.prevX = me.x; me.prevZ = me.z;
 
-    const walkBob = (moving && me.y <= 0.86) ? Math.sin(tNow * 0.015) * 0.055 : 0;
+    const walkBob = (moving && me.y <= 0.82) ? Math.sin(tNow * 0.015) * 0.055 : 0;
     const eyeY = me.y + (me.downed ? 0.55 : (1.68 + walkBob));
     const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 0.25 : 0;
     const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 0.25 : 0;
@@ -1518,26 +1765,29 @@
     camera.position.set(me.x + shakeX, eyeY + shakeY, me.z);
     camera.rotation.y = me.yaw; camera.rotation.x = me.pitch;
 
-    // Hoạt ảnh bàn tay cầm đèn pin 3D
     handGroup.position.y = -0.26 + walkBob * 0.6 - Math.min(0.08, Math.max(-0.08, me.vy * 0.01));
     handGroup.position.x = 0.28 + (moving ? Math.cos(tNow * 0.008) * 0.015 : 0);
     handGroup.visible = !me.downed;
 
-    // Mảnh Ký Ức 3D
-    state.keys.forEach((k, i) => {
-      if (!itemMeshes[i]) return;
-      itemMeshes[i].visible = !k.taken && state.stage === 1;
-      if (itemMeshes[i].visible) {
-        itemMeshes[i].rotation.y = tNow * 0.0022 + i;
-        itemMeshes[i].position.y = 1.08 + Math.sin(tNow * 0.004 + i) * 0.14;
+    // Cập nhật vật phẩm & Đỉnh Hương 3D
+    worldObjs.forEach((o, idx) => {
+      const mObj = objMeshes[o.id];
+      if (!mObj) return;
+      if (o.kind === 'brazier') {
+        const lit = state.braziers[o.idx];
+        mObj.flame.visible = lit;
+        mObj.beam.visible = !lit && state.stage === 2;
+      } else if (o.kind === 'chest') {
+        mObj.core.visible = !state.chestOpened;
+      } else {
+        const avail = isObjAvailable(o);
+        mObj.core.visible = avail;
+        mObj.grp.children.forEach(ch => { if (ch.geometry?.type === 'TorusGeometry') ch.visible = avail; });
+        if (avail) mObj.core.rotation.y = tNow * 0.0025 + idx;
       }
     });
 
-    // Tế Đàn Cổ Giữa Bản Đồ (Bừng sáng vàng ở Giai đoạn 2!)
-    if (altarBeacon && altarRing) {
-      altarBeacon.visible = (state.stage === 2);
-      altarRing.material.color.setHex(state.stage === 2 ? 0xfacc15 : (state.stage === 3 ? 0x4ade80 : 0x64748b));
-    }
+    if (flareFlash && flareFlash.intensity > 0) flareFlash.intensity = Math.max(0, flareFlash.intensity - 1.4);
 
     if (exitGateLight && exitArchMesh && exitBeacon) {
       exitGateLight.color.setHex(state.gateOpen ? 0x4ade80 : 0xef4444);
@@ -1575,26 +1825,65 @@
 
     if (fireflyPoints) fireflyPoints.position.y = Math.sin(tNow * 0.0015) * 0.25;
 
+    // Ánh sáng đèn pin phụ thuộc Pin + nhấp nháy khi Ma tới gần
     const distM = m ? Math.hypot(me.x - m.x, me.z - m.z) : 99;
     sfx.heartbeat(distM);
-    myFlashlight.intensity = (distM < 8.5 && m.state !== 'STUNNED' && Math.random() < 0.18) ? 8 : (me.downed ? 0 : 28);
+    const batFactor = 0.28 + (myInv.battery / 100) * 0.72;
+    const flick = (distM < 8.5 && m.state !== 'STUNNED' && Math.random() < 0.18) ? 0.3 : 1;
+    myFlashlight.intensity = me.downed ? 0 : (30 * batFactor * flick);
 
     const bloodEl = document.getElementById('bloodOverlay');
     if (distM < 13 && m.state !== 'STUNNED') {
       bloodEl.style.boxShadow = `inset 0 0 130px rgba(220, 20, 60, ${Math.min(0.75, (1 - distM / 13) * 0.75)})`;
     } else bloodEl.style.boxShadow = 'inset 0 0 110px rgba(220, 20, 60, 0)';
 
-    // Cập nhật HUD Nhiệm vụ rõ ràng
+    // Gợi ý tương tác [E]
+    const promptEl = document.getElementById('interactPrompt');
+    const mobUseBtn = document.getElementById('mobUse');
+    const nearest = findNearestObj(me);
+    if (nearest && introDismissed && state.phase === 'playing') {
+      promptEl.textContent = nearest.label;
+      promptEl.style.display = 'block';
+      mobUseBtn.classList.add('glow');
+    } else if (partner?.downed && Math.hypot(me.x - partner.x, me.z - partner.z) < 2.8) {
+      promptEl.textContent = `🆘 [Giữ E] Cứu ${partner.name} (${Math.ceil(partner.reviveProgress * 100)}%)`;
+      promptEl.style.display = 'block';
+      mobUseBtn.classList.add('glow');
+    } else {
+      promptEl.style.display = 'none';
+      mobUseBtn.classList.remove('glow');
+    }
+
+    // HUD & Kho đồ
     document.getElementById('hudMyName').textContent = me.name;
     document.getElementById('hudHpText').textContent = Math.ceil(me.hp) + '%';
     document.getElementById('hpBar').style.width = me.hp + '%';
     document.getElementById('stamBar').style.width = me.stamina + '%';
-    document.getElementById('hudChapName').textContent = `${chap.chapNum} • ${chap.title}`;
+    document.getElementById('batBar').style.width = myInv.battery + '%';
 
-    const qEl = document.getElementById('hudQuestText');
-    if (state.stage === 1) qEl.textContent = `${chap.itemIcon} NV 1/3: Tìm ${chap.itemName} (${state.collected}/4)`;
-    else if (state.stage === 2) qEl.textContent = `🔮 NV 2/3: Về Tế Đàn Giữa Map (Cột Sáng Vàng)`;
-    else qEl.textContent = `🚪 NV 3/3: Chạy thoát ra Cổng Xanh phía Bắc!`;
+    document.getElementById('cntKey').textContent = state.ironKeyTaken ? '1/1' : '0/1';
+    document.getElementById('cntMed').textContent = myInv.medkits;
+    document.getElementById('cntFlare').textContent = myInv.flares;
+    document.getElementById('slotKey').classList.toggle('has-item', state.ironKeyTaken);
+    document.getElementById('slotMed').classList.toggle('has-item', myInv.medkits > 0);
+    document.getElementById('slotFlare').classList.toggle('has-item', myInv.flares > 0);
+
+    document.getElementById('hudChapName').textContent = `${chap.chapNum} • ${chap.title}`;
+    const qMain = document.getElementById('hudQuestText'), qSub = document.getElementById('hudQuestSub');
+    const relCount = state.relics.filter(Boolean).length;
+    if (state.stage === 1) {
+      qMain.textContent = !state.ironKeyTaken
+        ? 'NV 1: Vào Nhà Tây Nam tìm Chìa Khóa Sắt'
+        : (!state.chestOpened ? 'NV 2: Lên Nhà Tây Bắc mở Rương Cổ' : 'NV 2: Tìm nốt Cổ Vật trong Nhà Đông');
+      qSub.textContent = `🗝️ Chìa: ${state.ironKeyTaken ? 1 : 0}/1 • ${chap.itemIcon} Cổ vật: ${relCount}/3`;
+    } else if (state.stage === 2) {
+      const litCnt = state.braziers.filter(Boolean).length;
+      qMain.textContent = `NV 3: Ra giữa sân thắp 2 Đỉnh Hương (${litCnt}/2)`;
+      qSub.textContent = 'Đi theo 2 cột sáng vàng ở Tế Đàn Giữa Làng';
+    } else {
+      qMain.textContent = 'NV 4: Chạy thoát ra Cổng Xanh phía Bắc!';
+      qSub.textContent = 'Nhảy qua cửa sổ / hàng rào né Ma!';
+    }
 
     if (partner) {
       document.getElementById('hudPartnerName').textContent = partner.name;
@@ -1624,8 +1913,10 @@
           conn.send({
             type: 'state',
             payload: {
-              phase: state.phase, stage: state.stage, collected: state.collected, gateOpen: state.gateOpen,
-              keys: state.keys.map(k => k.taken),
+              phase: state.phase, stage: state.stage,
+              ironKeyTaken: state.ironKeyTaken, chestOpened: state.chestOpened,
+              relics: state.relics, braziers: state.braziers, lootTaken: state.lootTaken,
+              gateOpen: state.gateOpen,
               p1: state.p1 ? {
                 name: state.p1.name, x: state.p1.x, y: state.p1.y, z: state.p1.z, yaw: state.p1.yaw,
                 hp: state.p1.hp, downed: state.p1.downed, bleedTimer: state.p1.bleedTimer,
